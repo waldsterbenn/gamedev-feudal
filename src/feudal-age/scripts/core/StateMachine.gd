@@ -10,6 +10,10 @@ signal state_changed(new_state_name: StringName)
 @export var initial_state: StateNode
 var current_state: StateNode
 var states: Dictionary = {}
+var _ready_done: bool = false
+## State name requested before this machine finished its deferred _ready
+## (e.g. NPC spawned and assigned in the same frame). Applied once ready.
+var _pending_state_name: StringName = &""
 
 func _ready() -> void:
 	await owner.ready
@@ -22,7 +26,12 @@ func _ready() -> void:
 		for s: StateNode in states.values():
 			initial_state = s
 			break
-	if initial_state:
+	_ready_done = true
+	if _pending_state_name != &"" and states.has(_pending_state_name):
+		var pending: StringName = _pending_state_name
+		_pending_state_name = &""
+		_transition_to(pending)
+	elif initial_state:
 		_transition_to(initial_state.name.to_lower())
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,8 +62,14 @@ func change_state(new_state: StateNode, data: Dictionary = {}) -> void:
 		if s == new_state:
 			_transition_to(s.name.to_lower(), data)
 			return
+	if new_state and not _ready_done:
+		_pending_state_name = new_state.name.to_lower()
 
 func change_state_by_path(path: String, data: Dictionary = {}) -> void:
 	var new_state: StateNode = get_node_or_null(path) as StateNode
-	if new_state:
-		_transition_to(new_state.name.to_lower(), data)
+	if new_state == null:
+		return
+	if not _ready_done:
+		_pending_state_name = new_state.name.to_lower()
+		return
+	_transition_to(new_state.name.to_lower(), data)
