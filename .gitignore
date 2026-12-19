@@ -34,6 +34,8 @@ Binaries/
 # Engine-specific - Godot
 # .godot/ is the local editor cache (DO NOT commit)
 .godot/
+# Godot auto-generates .uid files for scripts on import; do not commit new ones
+*.uid
 # NOTE: *.import files are project metadata and MUST be committed
 export_credentials.cfg
 android/
