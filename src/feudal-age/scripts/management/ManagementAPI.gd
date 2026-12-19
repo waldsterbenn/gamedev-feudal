@@ -110,15 +110,27 @@ func get_character_assignment(char_id: int) -> Dictionary:
 	if populant_comp.current_3d_workplace_target != null:
 		pos = populant_comp.current_3d_workplace_target.global_position
 	else:
-		var actor = populant_comp.get_parent()
-		if actor is Node3D:
-			pos = actor.global_position
+		var anchor: ZoneAnchor3D = _find_zone_anchor(node_id)
+		if anchor != null:
+			pos = anchor.get_workplace_position(char_id)
+		else:
+			var actor = populant_comp.get_parent()
+			if actor is Node3D:
+				pos = actor.global_position
 			
 	return {
 		"node_id": node_id,
 		"job_type": job_type,
 		"work_target_position": pos
 	}
+
+## Finds the world anchor for a zone by node id (anchors register themselves
+## in the "zone_anchors" group on _ready).
+func _find_zone_anchor(node_id: int) -> ZoneAnchor3D:
+	for anchor in get_tree().get_nodes_in_group("zone_anchors"):
+		if anchor is ZoneAnchor3D and anchor.zone_node != null and anchor.zone_node.node_id == node_id:
+			return anchor as ZoneAnchor3D
+	return null
 
 ## API Query: Allows environmental rendering engines to update Terrain3D foliage elements
 func get_node_canopy_density(node_id: int) -> float:

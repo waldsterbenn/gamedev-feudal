@@ -8,6 +8,15 @@ class_name ZoneAnchor3D
 
 var coordinator_id: int = -1
 
+## BuildingInstance -> spawned visual Node3D (filled by _spawn_building_visual)
+var _building_visuals: Dictionary = {}
+
+const BUILDING_RING_RADIUS: float = 6.0
+## Standing distance from a building's center: clear of its collision footprint
+## (forager_hut box half-extent 1.7 m + NPC capsule radius) while still adjacent.
+const WORKSTATION_STAND_DISTANCE: float = 2.6
+const WORKER_SLOT_ANGLE: float = 0.55
+
 func _ready() -> void:
 	# Register in group so ManagementModeController can toggle all anchors at once
 	add_to_group("zone_anchors")
@@ -82,6 +91,50 @@ func _spawn_building_visual(building: BuildingInstance) -> void:
 	var building_index: int = zone_node.buildings.find(building)
 	if building_index == -1:
 		building_index = zone_node.buildings.size() - 1
-	var angle: float = building_index * (2 * PI / 8.0) # support up to 8 buildings
-	var radius: float = 6.0
-	instance.position = Vector3(cos(angle) * radius, 0, sin(angle) * radius)
+	var angle: float = _building_angle(building_index)
+	instance.position = Vector3(cos(angle) * BUILDING_RING_RADIUS, 0, sin(angle) * BUILDING_RING_RADIUS)
+	_building_visuals[building] = instance
+
+func _building_angle(building_index: int) -> float:
+	return building_index * (2 * PI / 8.0) # support up to 8 buildings
+
+## World position of a building's visual (falls back to its ring slot around
+## the anchor if no visual was spawned for it).
+func get_building_world_position(building: BuildingInstance) -> Vector3:
+	if building == null:
+		return global_position
+	if _building_visuals.has(building):
+		var visual: Node3D = _building_visuals[building]
+		if is_instance_valid(visual):
+			return visual.global_position
+	var building_index: int = zone_node.buildings.find(building) if zone_node else -1
+	if building_index == -1:
+		return global_position
+	var angle: float = _building_angle(building_index)
+	return global_position + Vector3(cos(angle) * BUILDING_RING_RADIUS, 0.0, sin(angle) * BUILDING_RING_RADIUS)
+
+## World position an NPC assigned to this zone walks to: the workplace building
+## they are assigned to (with a small per-worker offset so coworkers don't
+## stack on the same point), or the zone anchor itself when they have no
+## building assignment (e.g. free builders).
+func get_workplace_position(character_id: int) -> Vector3:
+	if zone_node:
+		for building in zone_node.buildings:
+			if building.assigned_worker_ids.has(character_id):
+				var building_pos: Vector3 = get_building_world_position(building)
+				# Stand on the camp-facing side of the building, clear of its
+				# collision box; coworkers fan out by slot angle.
+				var to_anchor: Vector3 = global_position - building_pos
+				to_anchor.y = 0.0
+				if to_anchor.length_squared() < 0.001:
+					to_anchor = Vector3(1.0, 0.0, 0.0)
+				to_anchor = to_anchor.normalized()
+				var slot_index: int = building.assigned_worker_ids.find(character_id)
+				var spread: float = (float(slot_index) - 0.5 * float(building.assigned_worker_ids.size() - 1)) * WORKER_SLOT_ANGLE
+				var stand_dir: Vector3 = to_anchor.rotated(Vector3.UP, spread)
+				return building_pos + stand_dir * WORKSTATION_STAND_DISTANCE
+	# No building assignment: gather at the zone anchor, spread deterministically
+	# by character id so residents do not occupy the exact same spot.
+	var anchor_angle: float = float(character_id) * 2.399963
+	var anchor_offset: Vector3 = Vector3(cos(anchor_angle), 0.0, sin(anchor_angle)) * 1.5
+	return global_position + anchor_offset
