@@ -188,18 +188,19 @@ project/
   shaders/             # Shader files
   fonts/
   builds/              # (gitignored) Exported builds
-  .gitignore
+  .gitignore           # single root ignore file — no nested .gitignore files
   project.godot
 ```
 
 ### Git Configuration
 
+Keep a **single `.gitignore` at the repository root** — do not add `.gitignore` files in subfolders. In Godot 4.4+, `*.import` and `*.uid` files are project metadata and **must be committed**; the `.uid` sidecars store stable resource UIDs for `uid://` references, so never add `*.uid` to `.gitignore`.
+
 ```gitignore
 # Godot
-.godot/import/
-.godot/uid*
-*.uid
-.import/
+.godot/
+*.ctex
+uid_cache.bin
 
 # IDEs
 .vscode/
