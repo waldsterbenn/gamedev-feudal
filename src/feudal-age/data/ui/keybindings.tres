@@ -11,9 +11,10 @@ bindings = {
 "establish_camp": "E",
 "inspect_zone": "ENTER",
 "management_mode": "TAB",
+"map_view": "M",
 "order_building": "B",
 "post_forager": "F",
-"post_foreman": "M",
+"post_foreman": "O",
 "post_woodcutter": "G",
 "select_zone": "1-9",
 "work_through": "T"

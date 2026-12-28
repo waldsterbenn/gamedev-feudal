@@ -8,12 +8,13 @@ class_name KeyBindingSet
 
 @export var bindings: Dictionary = {
 	"management_mode": "KEY_TAB",
+	"map_view": "KEY_M",
 	"select_zone": "KEY_1-9",
 	"inspect_zone": "KEY_ENTER",
 	"establish_camp": "KEY_E",
 	"order_building": "KEY_B",
 	"post_forager": "KEY_F",
-	"post_foreman": "KEY_M",
+	"post_foreman": "KEY_O",
 	"post_woodcutter": "KEY_G",
 	"work_through": "KEY_T",
 	"close_menu": "KEY_ESCAPE",
