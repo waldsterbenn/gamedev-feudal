@@ -338,4 +338,4 @@ See `references/headless-smoke.md` for the full smoke-test recipe (data-layer se
 - Blocks GDScript keywords in TSCN/TRES files.
 - Enforces strict typing and return arrows `->` in GDScript.
 - Blocks Godot 3 patterns (`yield`, `connect("string")`).
-- Script location: `docs/skills/godot-gdscript/scripts/validate_godot.py`
+- Script location: `skills/godot-gdscript/scripts/validate_godot.py` (repo `skills/` dir, symlinked into the gamedev profile's skills).
