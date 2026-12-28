@@ -19,7 +19,13 @@ After writing or editing any `.tscn`, `.tres`, or `.gd` file, run:
 python ./scripts/validate_godot.py <path/to/file>
 ```
 
-Pass the changed files explicitly. Do NOT use `--all` as a gate: it sweeps vendored addons (`addons/terrain_3d`, etc.) and legacy test scripts, reporting dozens of pre-existing errors — it always exits 1 and hides whether YOUR files are clean. The validator exits 1 on errors for scoped runs, so call it directly (not piped — `cmd | tail` returns tail's exit code, masking failure).
+Pass the changed files explicitly — but **one path per invocation**: the script only validates its FIRST argument, so `validate_godot.py file1.gd file2.tscn` silently skips everything after the first. Loop and check each exit code:
+
+```bash
+for f in <files>; do python3 skills/godot-gdscript/scripts/validate_godot.py "$f" || echo "FAIL $f"; done
+```
+
+Do NOT use `--all` as a gate: it sweeps vendored addons (`addons/terrain_3d`, etc.) and legacy test scripts, reporting dozens of pre-existing errors — it always exits 1 and hides whether YOUR files are clean. The validator exits 1 on errors for scoped runs, so call it directly (not piped — `cmd | tail` returns tail's exit code, masking failure).
 
 ```
 python skills/godot-gdscript/scripts/validate_godot.py --all
@@ -319,6 +325,8 @@ godot --path ./src/my-project --editor --quit --headless
 - Don't use `?:` ternary syntax — GDScript 4 uses `if-else` expressions (`value if condition else other`), not C-style ternary. `quit(ok ? 0 : 1)` fails at parse time; replace with explicit `if ok: ... else: ...` blocks.
 - Broken `.tscn` `.gd` references — after renaming/moving scripts (`NpcPeasant.gd` → `NPC.gd`), grep all `.tscn` (`grep -r 'old_name' src/feudal-age/scenes/`) and patch the `ext_resource` path before opening the scene in the editor. A missing script produces "Failed loading resource" and "Cannot set object script" errors.
 - Changing a shared gameplay constant or starting-state value (starting stockpile, ration/food constants, establishment grants) breaks existing smoke tests that assert exact numbers (`smoke_building_capacity.gd` hardcodes starting Berries/Mushrooms and per-tick totals). Grep `tests/` for the affected resource names and re-derive every downstream expected number; updating only your new test leaves the suite red.
+- `validate_godot.py` false-positives on path templates: a literal like `load("res://data/blueprints/%s.tres" % id)` is reported as "Referenced file does not exist". Build the path by concatenation (`var p: String = "res://data/blueprints/" + id + ".tres"`) and the check passes.
+- Before blaming your change for a failing test, run that test on an unmodified tree: `git worktree add /tmp/base origin/master`, run the test there (`godot --path /tmp/base/src/feudal-age ...`), then `git worktree remove --force /tmp/base`. Note that a fresh worktree has no `.godot/` cache, so script-mode autoload/class errors can differ from the main checkout — judge regressions by "fails on both" not by identical error text. Some repo tests (e.g. `test_keyboard_hud`, `smoke_npc_animation`) already fail on master; report them as pre-existing rather than chasing them.
 - Always validate before claiming — `validate_godot.py` catches format/load-steps errors; `.uid` warnings are normal and don't block. Report `PASS`, exit code, and any warnings honestly — don't invent a clean pass.
 
 ## Headless SceneTree (`--script`) smoke / debug patterns
