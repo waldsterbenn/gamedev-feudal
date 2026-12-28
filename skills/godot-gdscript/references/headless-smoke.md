@@ -114,6 +114,24 @@ func _script_const(script: Script, key: String) -> float:
 - Determinism: seed `RandomNumberGenerator` from a stable key per entity (`hash("zone_biome_%d" % zone_id)`) so the layout is reproducible and a count assertion is stable across runs.
 - A prop that flips between PNG-atlas and magenta usually means the materials were not overridden, not that the FBX failed to import.
 
+## Drawing-only (`_draw()`) UI controls
+
+A Control that renders in `_draw()` (map overlays, custom HUD widgets) has no child nodes to assert on — the node tree proves nothing about what was drawn. Split the control into two testable layers:
+
+- **Data/logic via public methods** called directly from `--script` tests: `get_marker_records()`, `get_info_lines()`, `pick_zone_at()`, `select_zone*()` and `static` projection helpers (`world_to_map_rect`, `marker_radius_for`). Static funcs are callable on an instance; a test can call `map._map_rect()` and compare a record's `pos` against `world_to_map_rect(...)`.
+- **Visuals via the screenshot pixel check** in `references/visual-verification.md`.
+
+Synthetic anchors without booting the game: declare a test-local inner class rather than instantiating the real autoload-bound scene:
+
+```gdscript
+class FakeAnchor extends Node3D:
+    var zone_node: ZoneNode
+```
+
+`ZoneNode` itself is safe to use as an identifier (a pure Resource with no autoload deps), so `(load("res://scripts/management/resources/ZoneNode.gd") as Script).new() as ZoneNode` works at compile time; anchors just need a `zone_node` property and a `global_position`. Loading a UI script at runtime with `load("res://scripts/ui/...gd")` is fine even though it references `EventBus` in `_ready()` — autoloads exist by the time the test runs; only compile-time identifiers in the test file itself fail.
+
+When a UI test drives state through screens, emit the `EventBus.ui.*` signals (`management_mode_changed`, `map_view_toggled`, `zone_deselected`) and call documented coordinator methods (`open_zone_map()`-style helpers, `inspect_selected_map_zone()`) instead of synthesising `InputEventKey`; compare `current_ui_state` against numeric constants matching the enum order in the test (`STATE_MAP_VIEW := 3`) rather than looking the enum up through the instance.
+
 ## Reusable repro scripts (kept in-tree, not temporary)
 
 - `tests/smoke_slice.gd` — full slice smoke (`PASS` / exit 0).

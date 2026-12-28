@@ -69,6 +69,32 @@ Expected: one `PHOTO saved` line per target, `exit=0`, PNGs written to the
 scratch dir. Then read them with vision (`vision_analyze`) and check the
 acceptance items (textured? grounded? correct scale? no grey alpha cards?).
 
+## 2D / Control overlays (no camera)
+
+For CanvasLayer UI (map overlays, panels drawn in `_draw()`), skip the `Camera3D`; boot the GC, emit the UI signals that open the overlay, wait a couple of frames so `queue_redraw()` lands, then save `root.get_texture().get_image()`:
+
+```gdscript
+if _frame == 6:
+    var bus: Node = root.get_node("EventBus")
+    bus.ui.management_mode_changed.emit(true)
+    bus.ui.map_view_toggled.emit(true)
+    return false
+if _frame == 10:
+    root.get_texture().get_image().save_png("/abs/path/scratch/map_view.png")
+    print("PHOTO saved map")
+    quit(0)
+    return true
+```
+
+### Verify drawn pixels programmatically when vision is unavailable
+
+`_draw()` output is invisible to the node tree; instead of eyeballing the PNG, count pixels near the expected colours with PIL (subsample with step 2-3 for speed, allow a tolerance for anti-aliasing):
+
+- Panel/map backgrounds match their literal constants (e.g. `Color(0.08, 0.12, 0.08)` → ~`(20, 31, 20)`).
+- **Alpha-blended fills must be composited by hand**: a disc drawn `draw_circle(center, r, Color(c.r, c.g, c.b, 0.35))` over the map bg lands near `0.35 * c + 0.65 * bg` — search near that blend, not near `c`.
+- A selection/accent ring or text produces rare colours (gold ring, outline) → check count > 0.
+- The top-N most-common colours (Counter over the subsampled grid) quickly show whether the panel and discs rendered at all; a missing disc colour means a layout/marker bug, not a screenshot problem.
+
 ## Pitfalls
 
 - **Early-exit guard.** Exit only when `_frame > 5 and _shot_index >= _targets.size()`.
