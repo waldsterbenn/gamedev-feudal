@@ -11,6 +11,9 @@ var current_ui_state: UIState = UIState.HUD_ONLY
 @onready var hud_instructions: Label = $HUDInstructions
 @onready var contextual_hints: ContextualKeyHints = $ContextualKeyHints
 
+## Group for camera controllers that capture the mouse on click (free look).
+const FREELOOK_GROUP: StringName = &"freelook_controllers"
+
 var _message_clear_timer: Timer
 ## Mirrors EventBus.ui.management_mode_changed — the mouse-mode rule below
 ## keeps the cursor usable while the management overlay is up.
@@ -107,8 +110,17 @@ func change_ui_state(new_state: UIState) -> void:
 ## leaving management mode returns straight to normal play (no panel left on
 ## screen with a vanished cursor).
 func _apply_mouse_mode() -> void:
-	if _management_active or current_ui_state != UIState.HUD_ONLY:
+	var ui_owns_mouse: bool = _management_active or current_ui_state != UIState.HUD_ONLY
+	if ui_owns_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# The player camera controller captures the mouse on ANY click for
+	# free-look (addon ThirdPersonControler3D._input, before GUI input runs).
+	# Suppress that while management owns the screen — otherwise every click,
+	# even on a panel row, hides the cursor and starts rotating the camera.
+	# Normal play gets it back so click-to-look still works there.
+	for controller in get_tree().get_nodes_in_group(FREELOOK_GROUP):
+		if controller.get("Handle_Mouse_Capture") != null:
+			controller.set("Handle_Mouse_Capture", not ui_owns_mouse)
 
 func inspect_zone(node_id: int) -> void:
 	change_ui_state(UIState.INSPECTING_NODE)

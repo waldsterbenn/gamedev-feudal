@@ -34,7 +34,7 @@ collide_with_areas = true
 collide_with_bodies = false
 script = ExtResource("6")
 
-[node name="ThirdPersonControler3D" type="Node3D" parent="." node_paths=PackedStringArray("Custom_Camera", "Geometry")]
+[node name="ThirdPersonControler3D" type="Node3D" parent="." node_paths=PackedStringArray("Custom_Camera", "Geometry") groups=["freelook_controllers"]]
 script = ExtResource("5")
 Input_Up = "move_forward"
 Input_Down = "move_back"
