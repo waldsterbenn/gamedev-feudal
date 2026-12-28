@@ -9,8 +9,10 @@ extends SceneTree
 
 const MIN_ZONE_RADIUS: float = 20.0
 const MIN_BUILDING_RING_RADIUS: float = 12.0
-## Props per zone: forest 30+4+15=49, meadow 18+6+35=59, fen 14+12+25=51.
-const EXPECTED_PROPS := {1: 49, 2: 59, 3: 51, 4: 59, 5: 49}
+## Props per biome: forest 30+4+15=49, meadow 18+6+35=59, fen 14+12+25=51.
+## Biomes are rolled procedurally now, so the expected count is looked up from
+## the anchor's own zone_node.biome_id instead of a fixed per-id table.
+const EXPECTED_PROPS_BY_BIOME := {"forest": 49, "meadow": 59, "fen": 51}
 const ANCHOR_SCRIPT_PATH := "res://scripts/world/ZoneAnchor3D.gd"
 const DECORATOR_SCRIPT_PATH := "res://scripts/world/ZoneBiomeDecorator.gd"
 
@@ -96,9 +98,12 @@ func _verify_and_quit() -> void:
 	for anchor in anchors:
 		var biome: Node = anchor.get_node_or_null("Biome")
 		if biome == null:
-			_fail("Zone %d has no Biome decorator (expected %d props)" % [anchor.coordinator_id, EXPECTED_PROPS.get(anchor.coordinator_id, 0)])
+			_fail("Zone %d has no Biome decorator" % anchor.coordinator_id)
 			return
-		var expected: int = EXPECTED_PROPS.get(anchor.coordinator_id, -1)
+		var expected: int = EXPECTED_PROPS_BY_BIOME.get(anchor.zone_node.biome_id, -1)
+		if expected < 0:
+			_fail("Zone %d has unknown biome id %s" % [anchor.coordinator_id, anchor.zone_node.biome_id])
+			return
 		if biome.get_child_count() != expected:
 			_fail("Zone %d expected %d biome props, found %d" % [anchor.coordinator_id, expected, biome.get_child_count()])
 			return
@@ -120,7 +125,7 @@ func _verify_and_quit() -> void:
 
 	print("SMOKE: zone extents ok — radius=%.1f ring=%.1f anchors=%d" % [
 		zone_radius, building_ring_radius, anchors.size()])
-	print("SMOKE: biomes ok — %d props across 5 zones" % total_props)
+	print("SMOKE: biomes ok — %d props across %d zones" % [total_props, anchors.size()])
 	print("SMOKE: PASS")
 	quit(0)
 
