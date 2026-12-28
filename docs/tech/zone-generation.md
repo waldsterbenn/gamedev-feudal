@@ -19,7 +19,7 @@
   de-duplicated; `populants` is a fixed list (one forager + one unskilled
   resident) so every zone is inhabited at boot.
 - `scripts/world/WorldInitializer.gd` exposes `@export` parameters `area_width`
-  (default 160), `area_height` (default 120), `zone_count` (default 5) and
+  (default 320), `area_height` (default 240), `zone_count` (default 5) and
   `generation_seed` (default 1337). Zone id 1 always gets the fixed starter
   package (forest biome, fixed fertility, stockpile, 2 residents incl. a
   woodcutter) so a fresh game is playable; all other zones use the generated

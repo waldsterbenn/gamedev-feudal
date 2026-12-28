@@ -5,8 +5,8 @@ extends Node
 ## Procedural layout parameters. The generator places `zone_count` zone centres
 ## inside an `area_width` (X) x `area_height` (Z) rectangle anchored at the
 ## origin. Y is a placeholder: ZoneCoordinator snaps each anchor to terrain.
-@export var area_width: float = 160.0
-@export var area_height: float = 120.0
+@export var area_width: float = 320.0
+@export var area_height: float = 240.0
 @export var zone_count: int = 5
 ## Fixed for reproducible worlds and smoke tests; change it for a new map.
 @export var generation_seed: int = 1337

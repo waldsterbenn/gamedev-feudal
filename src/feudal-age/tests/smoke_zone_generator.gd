@@ -20,7 +20,7 @@ func _process(_delta: float) -> bool:
 	return true
 
 func _verify(generator: RefCounted) -> void:
-	# 1. Default-style request (matches WorldInitializer defaults): 160x120, 5 zones.
+	# 1. A representative request: 160x120 inset area, 5 zones.
 	var zones: Array = generator.generate(160.0, 120.0, 5, 1337)
 	if zones.size() != 5:
 		_fail("generate(160,120,5,1337) returned %d zones" % zones.size())
