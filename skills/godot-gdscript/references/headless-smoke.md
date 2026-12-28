@@ -32,6 +32,26 @@ For reproducible assertions (e.g. `ManagementAPI.establish_camp()` + `assign_pop
 6. Assert `zone.stockpile.get("Timber", 0) > 0` after `>= 3` ticks; optionally assert `canopy_density < 1.0` for ecological-observable verification.
 7. Call `quit(0)` on PASS, `quit(1)` on FAIL.
 
+## UI scene smoke (instantiate panels/widgets headlessly)
+
+UI panels can be smoke-tested from the same `extends SceneTree` script after the GC boot frame:
+
+```gdscript
+var menu_scene: PackedScene = load("res://scenes/ui/ZoneInspectionMenu.tscn")
+_menu = menu_scene.instantiate()
+root.add_child(_menu)                      # triggers _ready() synchronously
+_menu.open_inspection_window(1)            # call the same entry the UI coordinator uses
+var bar: ProgressBar = _menu.get_node("%FoodBar")
+var title: Label = _menu.get_node("%FoodTitleLabel")
+var section: Control = _menu.get_node("%FoodSection")
+```
+
+- `%UniqueName` nodes are reachable from outside with `get_node("%Name")`; no need to replicate the internal hierarchy.
+- Refresh the panel after each manual tick the same way play does (`_on_day_ticked` fires off `EventBus.day_ticked`; calling `open_inspection_window(node_id)` re-queries the API directly and is deterministic).
+- Assert the observable contract: `section.visible`, `bar.value` vs `bar.max_value` (including clamping above max), label text substrings (`"29 days until starvation"`, `"FAMINE"`), and color state via `label.has_theme_color_override("font_color")`.
+- Drive state through the API/zone and re-open the panel per stage; do not reach into widget internals.
+- A `match` stage-machine case label must sit at the same indent as sibling cases (`\t\t5:`, not `\t5:`); a mis-indented label fails with `Parse Error: Expected end of statement after expression, found ":"`. Run `godot --headless --script res://tests/<name>.gd` directly after editing — the project gate (`--headless --quit`) does not load `tests/` scripts.
+
 ## Reusable repro scripts (kept in-tree, not temporary)
 
 - `tests/smoke_slice.gd` — full slice smoke (`PASS` / exit 0).
