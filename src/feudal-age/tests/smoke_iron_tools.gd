@@ -51,6 +51,33 @@ func _process(_delta: float) -> bool:
 				_fail("iron ore yield wrong: %d (expected 2)" % ore)
 				return true
 			print("SMOKE: Forager Hut hosts 2 iron_miners — Iron Ore 0 -> %d" % ore)
+			# Iron miners must walk to the Forager Hut, not the zone anchor.
+			var miner_ids: Array = _zone._assigned_workers_by_job.get("iron_miner", [])
+			if miner_ids.is_empty():
+				_fail("no iron_miner assigned in allocation")
+				return true
+			var assignment: Dictionary = _api.get_character_assignment(miner_ids[0])
+			if assignment.get("job_type", "") != "iron_miner":
+				_fail("assignment job_type '%s' != iron_miner" % str(assignment.get("job_type", "")))
+				return true
+			# Untyped on purpose: naming ZoneAnchor3D would compile that script
+			# in --script mode where the EventBus autoload is not an identifier.
+			var anchor: Node = null
+			for a in get_nodes_in_group("zone_anchors"):
+				var a_node: Variant = a.get("zone_node")
+				if a_node != null and a_node.node_id == 1:
+					anchor = a
+					break
+			if anchor == null:
+				_fail("zone anchor not found")
+				return true
+			var hut_pos: Vector3 = anchor.call("get_building_world_position", hut)
+			var target: Vector3 = assignment.get("work_target_position", Vector3.ZERO)
+			var planar: float = Vector2(target.x - hut_pos.x, target.z - hut_pos.z).length()
+			if planar < 1.0 or planar > 4.0:
+				_fail("iron miner target %.2f m from Forager Hut (expected workstation ~2.6 m), assignment=%s" % [planar, str(assignment)])
+				return true
+			print("SMOKE: iron miner walks to Forager Hut (target %.2f m from building)" % planar)
 			_stage = 2
 		2:
 			# Iron Ore cap at 60 (from Forager Hut storage_caps).
