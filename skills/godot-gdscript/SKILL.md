@@ -223,6 +223,11 @@ func get_instance() -> Node:
 - **Don't use `free()`**: Always use `queue_free()` for safe removal.
 - **Don't ignore Collision Layers**: Systematically use Layers and Masks for performance.
 
+### UI status / warning widgets (this project's convention)
+- **Derive the condition in the domain model, render in the UI.** Compute derived states like days-to-starvation on the domain resource (e.g. `ZoneNode.get_food_days_remaining()` returning `-1` for stable) and expose them through the API inspection dictionary; the UI only reads fields and writes visibility/value/text. Never recompute game rules inside the panel script.
+- **Warning bars/progressbars appear only when the risk is pending**, not permanently with a reassuring state. Gate visibility on the numbers (net change negative / threshold crossed / danger state latched); hide when the situation is stable or the zone is dormant. A full bar labelled "no problems" is noise the user explicitly does not want — build the hidden-when-safe behavior into the first version.
+- **Countdown semantics:** use the net per-day rate (production − consumption), not gross consumption — a producing camp is not starving. Handle the pre-first-tick case with a safe fallback (`-residents`) and expose "stable" as a distinct sentinel value rather than a huge number.
+
 ---
 
 ## Project Copying & Slice Workflow
