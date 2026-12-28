@@ -25,6 +25,9 @@ enum SettlementTier { WILDERNESS, CAMP, FARM, MANOR, VILLAGE, TOWN }
 
 @export var node_id: int
 @export var node_name: String
+## Biome id used by the zone's vegetation decorator (see BiomeLibrary).
+## Empty string falls back to the meadow biome.
+@export var biome_id: String = ""
 @export var current_tier: SettlementTier = SettlementTier.WILDERNESS
 
 # Environmental Dynamics & Base Fertilities

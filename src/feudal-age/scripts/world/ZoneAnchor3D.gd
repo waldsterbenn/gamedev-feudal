@@ -11,7 +11,10 @@ var coordinator_id: int = -1
 ## BuildingInstance -> spawned visual Node3D (filled by _spawn_building_visual)
 var _building_visuals: Dictionary = {}
 
-const BUILDING_RING_RADIUS: float = 6.0
+const ZONE_RADIUS: float = 24.0
+const RING_THICKNESS: float = 0.35
+const BUILDING_RING_RADIUS: float = 14.0
+const BUILDING_SLOTS: int = 8
 ## Standing distance from a building's center: clear of its collision footprint
 ## (forager_hut box half-extent 1.7 m + NPC capsule radius) while still adjacent.
 const WORKSTATION_STAND_DISTANCE: float = 2.6
@@ -20,6 +23,7 @@ const WORKER_SLOT_ANGLE: float = 0.55
 func _ready() -> void:
 	# Register in group so ManagementModeController can toggle all anchors at once
 	add_to_group("zone_anchors")
+	_apply_zone_extent()
 
 	EventBus.ui.management_mode_changed.connect(_on_management_mode_changed)
 
@@ -29,8 +33,26 @@ func _ready() -> void:
 	# Start in dormant state
 	toggle_management_view(false)
 
+## Applies ZONE_RADIUS to the collision shape and the selection ring so the
+## scene file never carries a stale radius.
+func _apply_zone_extent() -> void:
+	var shape := collision_shape.shape as CylinderShape3D
+	if shape != null:
+		shape.radius = ZONE_RADIUS
+	var ring_material: Material = null
+	if visual_mesh.mesh is PrimitiveMesh:
+		ring_material = (visual_mesh.mesh as PrimitiveMesh).material
+	var ring := TorusMesh.new()
+	ring.inner_radius = ZONE_RADIUS - RING_THICKNESS
+	ring.outer_radius = ZONE_RADIUS
+	ring.rings = 64
+	ring.ring_segments = 6
+	ring.material = ring_material
+	visual_mesh.mesh = ring
+
 func initialize(node: ZoneNode) -> void:
 	zone_node = node
+	_decorate_biome()
 	
 	# Register this zone into the shared FiefStateResource context
 	var api = ServiceLocator.get_management_service()
@@ -44,6 +66,17 @@ func initialize(node: ZoneNode) -> void:
 
 	if not zone_node.building_ordered.is_connected(_on_building_ordered):
 		zone_node.building_ordered.connect(_on_building_ordered)
+
+## Creates (once) the child decorator and scatters props for the zone's biome.
+func _decorate_biome() -> void:
+	if zone_node == null:
+		return
+	var decorator: ZoneBiomeDecorator = get_node_or_null("Biome") as ZoneBiomeDecorator
+	if decorator == null:
+		decorator = ZoneBiomeDecorator.new()
+		decorator.name = "Biome"
+		add_child(decorator)
+	decorator.decorate(zone_node.node_id, zone_node.biome_id)
 
 func toggle_management_view(is_active: bool) -> void:
 	if visual_mesh:
@@ -96,7 +129,7 @@ func _spawn_building_visual(building: BuildingInstance) -> void:
 	_building_visuals[building] = instance
 
 func _building_angle(building_index: int) -> float:
-	return building_index * (2 * PI / 8.0) # support up to 8 buildings
+	return building_index * (2 * PI / float(BUILDING_SLOTS))
 
 ## World position of a building's visual (falls back to its ring slot around
 ## the anchor if no visual was spawned for it).
