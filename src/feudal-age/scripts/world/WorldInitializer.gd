@@ -12,7 +12,7 @@ func _ready() -> void:
 			"name": "Ironwood Hollow",
 			"biome": BiomeLibrary.FOREST,
 			"pos": Vector3(10.0, 78.0, 10.0),
-			"fertilities": {"Timber": 0.8, "Cereals": 0.3, "Berries": 0.5, "Mushrooms": 0.4},
+			"fertilities": {"Timber": 0.8, "Cereals": 0.3, "Berries": 0.5, "Iron Ore": 0.35, "Mushrooms": 0.4},
 			"initial_stockpile": {"Timber": 30, "Berries": 10, "Mushrooms": 10},
 			"initial_populants": [
 				{"offset": Vector3(1.5, 0.0, 1.5), "qualification": "woodcutter"},
@@ -24,7 +24,7 @@ func _ready() -> void:
 			"name": "Millstone Ridge",
 			"biome": BiomeLibrary.MEADOW,
 			"pos": Vector3(70.0, 78.0, 20.0),
-			"fertilities": {"Timber": 0.6, "Cereals": 0.6, "Berries": 0.3, "Mushrooms": 0.2},
+			"fertilities": {"Timber": 0.6, "Cereals": 0.6, "Berries": 0.3, "Iron Ore": 0.2, "Mushrooms": 0.2},
 			"initial_populants": [
 				{"offset": Vector3(0.0, 0.0, 2.0), "qualification": "forager"}
 			]
@@ -34,7 +34,7 @@ func _ready() -> void:
 			"name": "Ashfen Crossing",
 			"biome": BiomeLibrary.FEN,
 			"pos": Vector3(0.0, 78.0, 60.0),
-			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
+			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Iron Ore": 0.15, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
 				{"offset": Vector3(2.5, 0.0, -0.5), "qualification": "unskilled"}
@@ -45,7 +45,7 @@ func _ready() -> void:
 			"name": "Hadsten",
 			"biome": BiomeLibrary.MEADOW,
 			"pos": Vector3(65.0, 78.0, 85.0),
-			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
+			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Iron Ore": 0.2, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
 				{"offset": Vector3(2.5, 0.0, -0.5), "qualification": "unskilled"}
@@ -56,7 +56,7 @@ func _ready() -> void:
 			"name": "Tranbjerg",
 			"biome": BiomeLibrary.FOREST,
 			"pos": Vector3(120.0, 78.0, 45.0),
-			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
+			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Iron Ore": 0.3, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
 				{"offset": Vector3(2.5, 0.0, -0.5), "qualification": "unskilled"}

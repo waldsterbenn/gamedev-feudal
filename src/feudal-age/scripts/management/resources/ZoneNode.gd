@@ -16,6 +16,12 @@ const ORG_FAMINE_DRAIN: float = 20.0 # Camp Organization drained per famine day 
 const ORG_MAX: float = 100.0
 const ORG_MAX_BONUS: float = 25.0  # resource bonus caps at +25% for now (#92)
 const FAMINE_EXIT_BUFFER: int = 3  # famine ends when banked food >= residents * this AND debt == 0 (#91 v4)
+## Smithy "Make Tool": deliberately slow craft. Each worker adds 1.0 progress
+## per day; 8 worker-days + 2 Iron Ore yield 1 Tool. 1 smith = 8 days/tool,
+## 2 smiths = 4 days/tool.
+const MAKE_TOOL_WORK_REQUIRED: float = 8.0
+const MAKE_TOOL_WORK_PER_DAY: float = 1.0
+const MAKE_TOOL_IRON_ORE_COST: int = 2
 ## Camp-start cushion: rations handed to a newly established camp so the
 ## player has time to finish the Tent and a Forager Hut before starvation.
 ## Split evenly between the two staple foods.
@@ -36,7 +42,8 @@ enum SettlementTier { WILDERNESS, CAMP, FARM, MANOR, VILLAGE, TOWN }
 	"Timber": 0.7, 
 	"Cereals": 0.5, 
 	"Berries": 0.4,
-	"Mushrooms": 0.3
+	"Mushrooms": 0.3,
+	"Iron Ore": 0.3
 }
 
 # Inventories & Storage limits
@@ -67,6 +74,8 @@ var camp_organization: float = 0.0
 ## Per-resource stock delta of the last tick (UI trend arrows; #92)
 var stock_trends: Dictionary = {}
 var _stock_trends_prev: Dictionary = {}
+## Smithy "Make Tool" work accumulator (worker-days toward the next Tool).
+var craft_progress: float = 0.0
 
 # Infrastructure & Workers
 @export var buildings: Array[BuildingInstance] = []
@@ -134,15 +143,25 @@ func process_management_tick() -> void:
 ## player's preference but never exceed what buildings can hold.
 func get_total_job_slots() -> Dictionary:
 	var slots := {}
-	for job_type in ["forager", "woodcutter", "foreman"]:
+	for job_type in ["forager", "iron_miner", "woodcutter", "make_tool", "foreman"]:
 		slots[job_type] = min(manual_job_postings.get(job_type, 0), _building_capacity(job_type))
 	return slots
+
+## True when the building host this job category — its primary job_type or
+## one of the extra_job_types sharing the same posts (Forager Hut: Forager +
+## Iron Miner).
+func _building_supports_job(building: BuildingInstance, job_type: String) -> bool:
+	if building.blueprint == null:
+		return false
+	if building.blueprint.job_type == job_type:
+		return true
+	return building.blueprint.extra_job_types.has(job_type)
 
 ## Sum of max_jobs over COMPLETED buildings of a job category (#85).
 func _building_capacity(job_type: String) -> int:
 	var capacity: int = 0
 	for building in buildings:
-		if building.is_completed and building.blueprint.job_type == job_type:
+		if building.is_completed and _building_supports_job(building, job_type):
 			capacity += building.blueprint.max_jobs
 	return capacity
 
@@ -225,20 +244,18 @@ func _resolve_workforce_allocation() -> void:
 	var unassigned_workers = local_workers.duplicate()
 	var slots = get_total_job_slots()
 	
-	for job_type in ["forager", "woodcutter"]:
+	for job_type in ["forager", "woodcutter", "iron_miner", "make_tool"]:
 		var open_slots = slots.get(job_type, 0)
 		var assigned_ids: Array[int] = []
 		while open_slots > 0 and not unassigned_workers.is_empty():
+			var target_building: BuildingInstance = _find_open_slot_building(job_type)
+			if target_building == null:
+				break
 			var worker = unassigned_workers.pop_front()
 			assigned_ids.append(worker.character_id)
 			open_slots -= 1
+			target_building.assigned_worker_ids.append(worker.character_id)
 			
-			for building in buildings:
-				if building.is_completed and building.blueprint.job_type == job_type:
-					if building.assigned_worker_ids.size() < building.blueprint.max_jobs:
-						building.assigned_worker_ids.append(worker.character_id)
-						break
-					
 		_assigned_workers_by_job[job_type] = assigned_ids
 	
 	# Foreman is a per-building assignee too (player posts targets; #85 v1)
@@ -266,6 +283,18 @@ func _resolve_workforce_allocation() -> void:
 		_assigned_workers_by_job["woodcutter"] = gatherers
 	else:
 		_assigned_workers_by_job["builder"] = free_ids
+
+## A completed building that supports this job category and still has a free
+## post (max_jobs is shared across all job categories a building hosts).
+func _find_open_slot_building(job_type: String) -> BuildingInstance:
+	for building in buildings:
+		if not building.is_completed:
+			continue
+		if not _building_supports_job(building, job_type):
+			continue
+		if building.assigned_worker_ids.size() < building.blueprint.max_jobs:
+			return building
+	return null
 
 func _has_incomplete_building() -> bool:
 	for building in buildings:
@@ -432,6 +461,38 @@ func _execute_production_and_labor() -> void:
 			# Shifting mushroom yields based directly on how badly the canopy is clear-cut
 			var mushroom_yield = min(roundi(foragers * 3 * fertilities.get("Mushrooms", 0.0) * canopy_density * foreman_mult), mushroom_room)
 			stockpile["Mushrooms"] = stockpile.get("Mushrooms", 0) + mushroom_yield
+
+	# Iron Ore extraction — the Forager Hut's second job. Halts at cap like
+	# every other raw resource; foreman Organization bonus applies.
+	var iron_miners = _get_assigned_count("iron_miner")
+	if iron_miners > 0 and _cap_room("Iron Ore", caps) > 0:
+		var ore_room: int = _cap_room("Iron Ore", caps)
+		var ore_yield = min(roundi(iron_miners * 3 * fertilities.get("Iron Ore", 0.0) * foreman_mult), ore_room)
+		stockpile["Iron Ore"] = stockpile.get("Iron Ore", 0) + ore_yield
+
+	# Smithy "Make Tool": slow conversion of Iron Ore into Tools.
+	_process_make_tool(caps, foreman_mult)
+
+## Slow smithing craft: each Make Tool worker adds MAKE_TOOL_WORK_PER_DAY to
+## the zone's craft accumulator; every MAKE_TOOL_WORK_REQUIRED worker-days
+## spend MAKE_TOOL_IRON_ORE_COST Iron Ore to produce 1 Tool. Progress parks at
+## the ready threshold when ore or Tool storage is exhausted (no lost work,
+## no runaway), and resets when the forge is unmanned.
+func _process_make_tool(caps: Dictionary, foreman_mult: float) -> void:
+	var makers: int = _get_assigned_count("make_tool")
+	if makers <= 0:
+		craft_progress = 0.0
+		return
+	if _cap_room("Tools", caps) <= 0:
+		return
+	craft_progress += makers * MAKE_TOOL_WORK_PER_DAY * foreman_mult
+	while craft_progress >= MAKE_TOOL_WORK_REQUIRED:
+		if _cap_room("Tools", caps) <= 0 or stockpile.get("Iron Ore", 0) < MAKE_TOOL_IRON_ORE_COST:
+			craft_progress = minf(craft_progress, MAKE_TOOL_WORK_REQUIRED)
+			return
+		craft_progress -= MAKE_TOOL_WORK_REQUIRED
+		stockpile["Iron Ore"] = stockpile.get("Iron Ore", 0) - MAKE_TOOL_IRON_ORE_COST
+		stockpile["Tools"] = stockpile.get("Tools", 0) + 1
 
 ## Sums the per-resource caps of COMPLETED buildings (#85: caps stack).
 func _zone_storage_caps() -> Dictionary:

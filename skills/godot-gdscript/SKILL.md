@@ -336,7 +336,7 @@ When a smoke test asserts resource production growth, read the current allocatio
 
 Always validate smoke scripts (`tests/smoke_slice.gd`) and repro instruments (`tests/debug_populants.gd`, `tests/debug_step.gd`) with `python ./skills/godot-gdscript/scripts/validate_godot.py <file>`. Keep debug scripts in-tree (`tests/debug_invest_*.gd`) rather than deleting them — they are the reproducible evidence for any future registration or tick-economy bug.
 
-See `references/headless-smoke.md` for the full smoke-test recipe (data-layer seeding, tick loop, assertions, exit 0/1).
+See `references/headless-smoke.md` for the full smoke-test recipe (data-layer seeding, tick loop, assertions, exit 0/1). See `references/building-blueprints.md` for the building blueprint/scene convention and the per-layer checklist for adding a job type or production chain.
 
 ## Validation Checks Reference (validate_godot.py)
 - Ensures `format=3` (Godot 4).

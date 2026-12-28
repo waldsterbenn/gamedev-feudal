@@ -104,6 +104,13 @@ func get_character_assignment(char_id: int) -> Dictionary:
 	for building in node.buildings:
 		if building.assigned_worker_ids.has(char_id):
 			job_type = building.blueprint.job_type
+			# A building can host several job categories (Forager Hut: forager
+			# + iron_miner) — prefer the category that actually holds the worker.
+			for jt in ["forager", "woodcutter", "iron_miner", "make_tool", "foreman"]:
+				var ids: Array = node._assigned_workers_by_job.get(jt, [])
+				if ids.has(char_id):
+					job_type = jt
+					break
 			break
 			
 	var pos: Vector3 = Vector3.ZERO
@@ -155,6 +162,8 @@ func get_node_inspection_data(node_id: int) -> Dictionary:
 		"berry_stock": node.stockpile.get("Berries", 0),
 		"mushroom_stock": node.stockpile.get("Mushrooms", 0),
 		"timber_stock": node.stockpile.get("Timber", 0),
+		"iron_ore_stock": node.stockpile.get("Iron Ore", 0),
+		"tools_stock": node.stockpile.get("Tools", 0),
 		"is_camp_creatable": (node.current_tier == ZoneNode.SettlementTier.WILDERNESS),
 		"buildings": node.buildings.map(func(b) -> Dictionary:
 			return {
@@ -172,6 +181,14 @@ func get_node_inspection_data(node_id: int) -> Dictionary:
 				"assigned": node._get_assigned_count("woodcutter"),
 				"target": node.manual_job_postings.get("woodcutter", 0),
 			},
+			"iron_miner": {
+				"assigned": node._get_assigned_count("iron_miner"),
+				"target": node.manual_job_postings.get("iron_miner", 0),
+			},
+			"make_tool": {
+				"assigned": node._get_assigned_count("make_tool"),
+				"target": node.manual_job_postings.get("make_tool", 0),
+			},
 			"builder": {
 				"assigned": node._get_assigned_count("builder"),
 			},
@@ -183,6 +200,8 @@ func get_node_inspection_data(node_id: int) -> Dictionary:
 		"job_caps": {
 			"forager": node._building_capacity("forager"),
 			"woodcutter": node._building_capacity("woodcutter"),
+			"iron_miner": node._building_capacity("iron_miner"),
+			"make_tool": node._building_capacity("make_tool"),
 			"foreman": node._building_capacity("foreman"),
 		},
 		"starving": node._last_starving_count,
@@ -392,7 +411,9 @@ func adjust_job_target(node_id: int, job_type: String, delta: int) -> bool:
 func _building_name_for(job_type: String) -> String:
 	match job_type:
 		"forager": return "Forager Hut"
+		"iron_miner": return "Forager Hut"
 		"woodcutter": return "Lumber Camp"
+		"make_tool": return "Smithy"
 		"foreman": return "Foreman's Tent"
 	return job_type.capitalize()
 

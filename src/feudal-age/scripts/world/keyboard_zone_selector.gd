@@ -50,6 +50,12 @@ func _process(_delta: float) -> void:
 	# M / Shift+M = foreman ±1 on selected zone (camp only) — #85 (max 1)
 	if _is_key_just_pressed(bindings.get_key("post_foreman")):
 		_adjust_job_on_selected(zones, "foreman", 1 if not _shift_held() else -1)
+	# I / Shift+I = iron miner ±1 on selected zone (camp only)
+	if _is_key_just_pressed(bindings.get_key("post_iron_miner")):
+		_adjust_job_on_selected(zones, "iron_miner", 1 if not _shift_held() else -1)
+	# J / Shift+J = make tool ±1 on selected zone (camp only)
+	if _is_key_just_pressed(bindings.get_key("post_make_tool")):
+		_adjust_job_on_selected(zones, "make_tool", 1 if not _shift_held() else -1)
 	# T = toggle work-through-starvation on selected zone — #91
 	if _is_key_just_pressed(bindings.get_key("work_through")):
 		_toggle_work_through_on_selected(zones)

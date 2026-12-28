@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3 uid="uid://bp_smithy_01"]
+
+[ext_resource type="Script" path="res://scripts/management/resources/BuildingData.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+building_id = "smithy"
+display_name = "Smithy"
+build_cost = {"Timber": 60}
+total_work_required = 120.0
+max_jobs = 2
+job_type = "make_tool"
+visual_scene_path = "res://scenes/world/buildings/smithy.tscn"
+storage_caps = {"Tools": 40}

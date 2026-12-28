@@ -13,6 +13,8 @@ extends PanelContainer
 @onready var timber_label: Label = %TimberValueLabel
 @onready var berries_label: Label = %BerriesValueLabel
 @onready var mushrooms_label: Label = %MushroomsValueLabel
+@onready var iron_ore_label: Label = %IronOreValueLabel
+@onready var tools_label: Label = %ToolsValueLabel
 @onready var peasants_label: Label = %WorkersHeader
 @onready var establish_camp_button: Button = %EstablishCampButton
 @onready var build_button: Button = %BuildButton
@@ -21,6 +23,8 @@ extends PanelContainer
 @onready var buildings_list_label: Label = %BuildingsListLabel
 @onready var woodcutter_label: Label = %WoodcutterLabel
 @onready var forager_label: Label = %ForagerLabel
+@onready var iron_miner_label: Label = %IronMinerLabel
+@onready var make_tool_label: Label = %MakeToolLabel
 @onready var builder_label: Label = %BuilderLabel
 @onready var foreman_label: Label = %ForemanLabel
 @onready var starving_label: Label = %StarvingLabel
@@ -30,6 +34,8 @@ extends PanelContainer
 @onready var post_forager_button: Button = %PostForagerButton
 @onready var post_woodcutter_button: Button = %PostWoodcutterButton
 @onready var post_foreman_button: Button = %PostForemanButton
+@onready var post_iron_miner_button: Button = %PostIronMinerButton
+@onready var post_make_tool_button: Button = %PostMakeToolButton
 @onready var close_button: Button = %CloseButton
 
 ## Composes button labels from the key-binding config (single source of truth)
@@ -43,6 +49,8 @@ func _apply_key_hints() -> void:
 	post_forager_button.text = "🌿 Forager +1  (%s / Shift+%s)" % [bindings.get_display("post_forager"), bindings.get_display("post_forager")]
 	post_woodcutter_button.text = "🪵 Woodcutter +1  (%s / Shift+%s)" % [bindings.get_display("post_woodcutter"), bindings.get_display("post_woodcutter")]
 	post_foreman_button.text = "🎖 Foreman +1  (%s / Shift+%s)" % [bindings.get_display("post_foreman"), bindings.get_display("post_foreman")]
+	post_iron_miner_button.text = "⛏ Iron Miner +1  (%s / Shift+%s)" % [bindings.get_display("post_iron_miner"), bindings.get_display("post_iron_miner")]
+	post_make_tool_button.text = "🔨 Make Tool +1  (%s / Shift+%s)" % [bindings.get_display("post_make_tool"), bindings.get_display("post_make_tool")]
 	work_through_button.text = "⛏ Work through starvation: OFF  (%s)" % bindings.get_display("work_through")
 	_wt_key_hint = bindings.get_display("work_through")
 	close_button.text = "✕ Close  (%s)" % bindings.get_display("close_menu")
@@ -61,6 +69,7 @@ const BLUEPRINT_PATHS: Array[String] = [
 	"res://data/blueprints/forager_hut.tres",
 	"res://data/blueprints/lumber_camp.tres",
 	"res://data/blueprints/foremans_tent.tres",
+	"res://data/blueprints/smithy.tres",
 ]
 var _blueprint_index: int = 0
 
@@ -71,6 +80,8 @@ func _ready() -> void:
 	post_forager_button.pressed.connect(_on_post_forager_pressed)
 	post_woodcutter_button.pressed.connect(_on_post_woodcutter_pressed)
 	post_foreman_button.pressed.connect(_on_post_foreman_pressed)
+	post_iron_miner_button.pressed.connect(_on_post_iron_miner_pressed)
+	post_make_tool_button.pressed.connect(_on_post_make_tool_pressed)
 	work_through_button.pressed.connect(_on_work_through_pressed)
 	close_button.pressed.connect(_on_close_pressed)
 	# Live refresh: the panel follows stockpile growth on every day tick
@@ -127,6 +138,8 @@ func _refresh_display_metrics() -> void:
 	timber_label.text = "%s 🪵 %d" % [_trend_arrow(trends, "Timber"), data["timber_stock"]]
 	berries_label.text = "%s 🫐 %d" % [_trend_arrow(trends, "Berries"), data["berry_stock"]]
 	mushrooms_label.text = "%s 🍄 %d" % [_trend_arrow(trends, "Mushrooms"), data["mushroom_stock"]]
+	iron_ore_label.text = "%s ⛏ %d" % [_trend_arrow(trends, "Iron Ore"), data.get("iron_ore_stock", 0)]
+	tools_label.text = "%s 🔨 %d" % [_trend_arrow(trends, "Tools"), data.get("tools_stock", 0)]
 
 	# Per-job rows show ASSIGNED / CAP where cap = completed-building slots
 	# (#88): "wanted" targets no longer render — buildings define capacity.
@@ -140,6 +153,10 @@ func _refresh_display_metrics() -> void:
 	woodcutter_label.text = "🪵 Woodcutter %d/%d" % [jobs["woodcutter"]["assigned"], caps["woodcutter"]]
 	forager_label.get_parent().visible = caps["forager"] > 0
 	forager_label.text = "🌿 Forager %d/%d" % [jobs["forager"]["assigned"], caps["forager"]]
+	iron_miner_label.get_parent().visible = caps.get("iron_miner", 0) > 0
+	iron_miner_label.text = "⛏ Iron Miner %d/%d" % [jobs["iron_miner"]["assigned"], caps["iron_miner"]]
+	make_tool_label.get_parent().visible = caps.get("make_tool", 0) > 0
+	make_tool_label.text = "🔨 Make Tool %d/%d" % [jobs["make_tool"]["assigned"], caps["make_tool"]]
 	builder_label.text = "🔨 Builders %d (free workers, auto)" % jobs["builder"]["assigned"]
 	foreman_label.get_parent().visible = caps["foreman"] > 0
 	if jobs["foreman"]["assigned"] > 0:
@@ -158,6 +175,8 @@ func _refresh_display_metrics() -> void:
 	if latched:
 		woodcutter_label.get_parent().visible = false
 		forager_label.get_parent().visible = false
+		iron_miner_label.get_parent().visible = false
+		make_tool_label.get_parent().visible = false
 		foreman_label.get_parent().visible = false
 		builder_label.visible = false
 	else:
@@ -219,8 +238,12 @@ func _refresh_display_metrics() -> void:
 	post_forager_button.disabled = latched
 	post_woodcutter_button.disabled = latched
 	post_foreman_button.disabled = latched
+	post_iron_miner_button.disabled = latched
+	post_make_tool_button.disabled = latched
 	post_woodcutter_button.visible = not is_wilderness and caps["woodcutter"] > 0
 	post_foreman_button.visible = not is_wilderness and caps["foreman"] > 0
+	post_iron_miner_button.visible = not is_wilderness and caps.get("iron_miner", 0) > 0
+	post_make_tool_button.visible = not is_wilderness and caps.get("make_tool", 0) > 0
 
 func _on_establish_camp_pressed() -> void:
 	EventBus.ui.debug("Establish Camp pressed (node=" + " " + str(_active_node_id) + " " + ")")
@@ -237,6 +260,12 @@ func _on_post_woodcutter_pressed() -> void:
 
 func _on_post_foreman_pressed() -> void:
 	_post_job("foreman", 1)
+
+func _on_post_iron_miner_pressed() -> void:
+	_post_job("iron_miner", 1)
+
+func _on_post_make_tool_pressed() -> void:
+	_post_job("make_tool", 1)
 
 func _on_work_through_pressed() -> void:
 	var api = ServiceLocator.get_management_service()

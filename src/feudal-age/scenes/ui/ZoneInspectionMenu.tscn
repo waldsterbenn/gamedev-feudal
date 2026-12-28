@@ -131,6 +131,16 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "🍄 0"
 
+[node name="IronOreValueLabel" type="Label" parent="MarginContainer/VBoxContainer/StocksGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "⛏ 0"
+
+[node name="ToolsValueLabel" type="Label" parent="MarginContainer/VBoxContainer/StocksGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "🔨 0"
+
 [node name="HSeparator3" type="HSeparator" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 
@@ -169,6 +179,16 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "🎖 Post Foreman Job"
 
+[node name="PostIronMinerButton" type="Button" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "⛏ Iron Miner +1"
+
+[node name="PostMakeToolButton" type="Button" parent="MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "🔨 Make Tool +1"
+
 [node name="HSeparator4" type="HSeparator" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 
@@ -194,6 +214,24 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "🌿 Forager 0 assigned / 0 wanted"
+
+[node name="IronMinerRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="IronMinerLabel" type="Label" parent="MarginContainer/VBoxContainer/IronMinerRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "⛏ Iron Miner 0/0"
+
+[node name="MakeToolRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="MakeToolLabel" type="Label" parent="MarginContainer/VBoxContainer/MakeToolRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "🔨 Make Tool 0/0"
 
 [node name="OffLandRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
 visible = false
