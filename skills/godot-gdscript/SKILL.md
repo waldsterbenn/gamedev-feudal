@@ -1,6 +1,6 @@
 ---
 name: godot-gdscript
-description: Use this skill when working on any Godot 4.6 task — writing GDScript, creating or editing .tscn scene files, .tres resource files, or debugging scene load failures. Keywords: godot, gdscript, tscn, tres, scene, node, signal, CharacterBody2D, export, resource, instancing, state machine, component, object pool.
+description: "Use this skill when working on any Godot 4.6 task — writing GDScript, creating or editing .tscn scene files, .tres resource files, or debugging scene load failures. Keywords: godot, gdscript, tscn, tres, scene, node, signal, CharacterBody2D, export, resource, instancing, state machine, component, object pool."
 ---
 
 # Godot 4.6 — GDScript & Scene Authoring
@@ -19,10 +19,11 @@ After writing or editing any `.tscn`, `.tres`, or `.gd` file, run:
 python ./scripts/validate_godot.py <path/to/file>
 ```
 
-To validate the whole project at once:
+Pass the changed files explicitly. Do NOT use `--all` as a gate: it sweeps vendored addons (`addons/terrain_3d`, etc.) and legacy test scripts, reporting dozens of pre-existing errors — it always exits 1 and hides whether YOUR files are clean. The validator exits 1 on errors for scoped runs, so call it directly (not piped — `cmd | tail` returns tail's exit code, masking failure).
+
 ```
-python ./scripts/validate_godot.py --all
-```
+python skills/godot-gdscript/scripts/validate_godot.py --all
+``` (diagnostic only, not a pass/fail gate)
 
 **Do not present the file to the user until validation passes with zero errors.**
 If validation fails, fix all errors and re-run before continuing.
@@ -312,6 +313,7 @@ godot --path ./src/my-project --editor --quit --headless
 - Don't use `global` incorrectly in GDScript 4 — `global` references an external variable; declaring one uses `var`. Incorrect use (`global _frames` inside a function when `_frames` is declared at module level) causes parse errors.
 - Don't use `?:` ternary syntax — GDScript 4 uses `if-else` expressions (`value if condition else other`), not C-style ternary. `quit(ok ? 0 : 1)` fails at parse time; replace with explicit `if ok: ... else: ...` blocks.
 - Broken `.tscn` `.gd` references — after renaming/moving scripts (`NpcPeasant.gd` → `NPC.gd`), grep all `.tscn` (`grep -r 'old_name' src/feudal-age/scenes/`) and patch the `ext_resource` path before opening the scene in the editor. A missing script produces "Failed loading resource" and "Cannot set object script" errors.
+- Changing a shared gameplay constant or starting-state value (starting stockpile, ration/food constants, establishment grants) breaks existing smoke tests that assert exact numbers (`smoke_building_capacity.gd` hardcodes starting Berries/Mushrooms and per-tick totals). Grep `tests/` for the affected resource names and re-derive every downstream expected number; updating only your new test leaves the suite red.
 - Always validate before claiming — `validate_godot.py` catches format/load-steps errors; `.uid` warnings are normal and don't block. Report `PASS`, exit code, and any warnings honestly — don't invent a clean pass.
 
 ## Headless SceneTree (`--script`) smoke / debug patterns
