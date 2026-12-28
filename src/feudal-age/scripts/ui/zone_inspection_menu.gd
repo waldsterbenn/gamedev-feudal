@@ -661,12 +661,22 @@ func _update_order_buttons() -> void:
 	var order_text: String = "Order %s  (%s)" % [bp.display_name, _order_key_hint]
 	order_button.text = order_text
 	inline_order_button.text = order_text
-	var affordable: bool = _last_timber >= int(bp.build_cost.get("Timber", 0))
-	order_button.disabled = not affordable
-	inline_order_button.disabled = not affordable
-	var icon_color: Color = COLOR_BTN_TEXT if affordable else COLOR_BTN_DISABLED
-	_button_icon(order_button).modulate = icon_color
-	_button_icon(inline_order_button).modulate = icon_color
+	# Orders are always allowed: the API pays what is in stock and builders
+	# gather the shortfall while construction is queued. The cost chip turns
+	# red to flag the shortfall; the tooltip explains what will happen.
+	var shortfall: int = maxi(0, int(bp.build_cost.get("Timber", 0)) - _last_timber)
+	order_button.disabled = false
+	inline_order_button.disabled = false
+	_button_icon(order_button).modulate = COLOR_BTN_TEXT
+	_button_icon(inline_order_button).modulate = COLOR_BTN_TEXT
+	if shortfall > 0:
+		var tip: String = "Missing %d timber — order now and builders will gather it  (%s)" % [shortfall, _order_key_hint]
+		order_button.tooltip_text = tip
+		inline_order_button.tooltip_text = tip
+	else:
+		var tip_ok: String = "Start construction now  (%s)" % _order_key_hint
+		order_button.tooltip_text = tip_ok
+		inline_order_button.tooltip_text = tip_ok
 
 func _selected_blueprint() -> BuildingData:
 	if _blueprints.is_empty():
