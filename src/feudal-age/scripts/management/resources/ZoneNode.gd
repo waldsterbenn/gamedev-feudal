@@ -16,6 +16,10 @@ const ORG_FAMINE_DRAIN: float = 20.0 # Camp Organization drained per famine day 
 const ORG_MAX: float = 100.0
 const ORG_MAX_BONUS: float = 25.0  # resource bonus caps at +25% for now (#92)
 const FAMINE_EXIT_BUFFER: int = 3  # famine ends when banked food >= residents * this AND debt == 0 (#91 v4)
+## Camp-start cushion: rations handed to a newly established camp so the
+## player has time to finish the Tent and a Forager Hut before starvation.
+## Split evenly between the two staple foods.
+const CAMP_FOUNDING_RATIONS: int = 40
 
 enum SettlementTier { WILDERNESS, CAMP, FARM, MANOR, VILLAGE, TOWN }
 
@@ -68,6 +72,32 @@ var _stock_trends_prev: Dictionary = {}
 
 # Active assignments populated during tick matching
 var _assigned_workers_by_job: Dictionary = {}
+
+## Camp-start cushion (called once on establish_camp): founding provisions
+## split across the two staple foods so a fresh camp is never starving
+## before its first Tent / Forager Hut can be built. Returns rations granted.
+func grant_founding_provisions() -> int:
+	var half: int = CAMP_FOUNDING_RATIONS / 2
+	stockpile["Berries"] = stockpile.get("Berries", 0) + half
+	stockpile["Mushrooms"] = stockpile.get("Mushrooms", 0) + (CAMP_FOUNDING_RATIONS - half)
+	return CAMP_FOUNDING_RATIONS
+
+## Days until the stockpile runs out at the current net food burn rate.
+## Returns -1 when stable (net food change >= 0 or nobody eating), 0 when
+## famine is already latched. Used by the inspection countdown bar.
+func get_food_days_remaining() -> int:
+	if famine_latched:
+		return 0
+	var residents: int = local_workers.size()
+	if residents <= 0:
+		return -1
+	var total_food: int = stockpile.get("Berries", 0) + stockpile.get("Mushrooms", 0)
+	var net_per_day: int = -residents
+	if not stock_trends.is_empty():
+		net_per_day = int(stock_trends.get("Berries", 0)) + int(stock_trends.get("Mushrooms", 0))
+	if net_per_day >= 0:
+		return -1
+	return int(floor(float(total_food) / float(-net_per_day)))
 
 ## Helper: Checks if the node has enough available resources
 func has_available_resources(requirements: Dictionary) -> bool:

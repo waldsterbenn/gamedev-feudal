@@ -154,6 +154,9 @@ Famine is not a status you escape — it is a **debt you grind out of**.
 *   **Measured grind:** 8-resident camp with zero food production ≈ 20 famine days; 2-resident ≈ 6. Post-exit recovery adds ~3 bank days to the 3× buffer.
 *   **UI:** dark FaminePanel with bold status, explanation, work-through toggle + description, and the 🌾 row; starvation count and trend indicators stay visible.
 
+*   **Camp-start leeway:** establishing a camp grants **founding provisions** — `CAMP_FOUNDING_RATIONS = 40` rations, split 20 Berries / 20 Mushrooms (`ZoneNode.grant_founding_provisions`). A fresh 2-resident camp therefore opens at 60 rations instead of 20, giving ~16 days before famine even after the auto-queued Tent doubles the population to 4 — enough time to finish the Tent, gather the shortfall, and build a Forager Hut. Applies to every zone, so zones without an authored `initial_stockpile` no longer start at 0 food.
+*   **Food countdown bar:** the ZoneInspectionMenu shows a **Food reserves** progressbar under Organization (hidden in wilderness). It reads `ZoneNode.get_food_days_remaining()`: days until the pantry empties at the current **net** food burn rate (`stock_trends` Berries + Mushrooms; falls back to `-residents` before the first tick). Stable / positive net shows a full bar with "no starvation ahead"; ≤ 3 days tints the label red; during famine it reads 0 and "FAMINE". Bar fills to 15 days (`FOOD_BAR_MAX_DAYS`); beyond that it stays full while the label reports the exact count.
+
 ### 7.3 Camp Organization Gauge (gauge shipped in PR #93; #86 open for the deeper system)
 
 *   **Gauge 0–100**, displayed as a progressbar labeled "Organization" directly under Canopy Density in the ZoneInspectionMenu.

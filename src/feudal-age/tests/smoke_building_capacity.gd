@@ -41,12 +41,14 @@ func _process(_delta: float) -> bool:
 			_stage = 2
 		2:
 			# Consumption: 2 residents, 1 food each/day, berries first.
-			# No jobs posted, no production -> berries 10 -> 8, mushrooms 10.
+			# Camp founding provisions (+40 rations: 20 berries, 20 mushrooms)
+			# put the camp at Berries 30, Mushrooms 30; 2 residents eat 2
+			# berries -> Berries 28, Mushrooms 30.
 			_tick()
-			if _zone.stockpile.get("Berries", -1) != 8 or _zone.stockpile.get("Mushrooms", -1) != 10:
-				_fail("consumption math wrong: %s (expected Berries 8, Mushrooms 10)" % str(_zone.stockpile))
+			if _zone.stockpile.get("Berries", -1) != 28 or _zone.stockpile.get("Mushrooms", -1) != 30:
+				_fail("consumption math wrong: %s (expected Berries 28, Mushrooms 30)" % str(_zone.stockpile))
 				return true
-			print("SMOKE: consumption verified — 2 residents ate 2 berries in 1 tick")
+			print("SMOKE: founding provisions + consumption verified — 30/30 -> 28/30 after 1 tick")
 			_stage = 3
 		3:
 			# Storage caps: complete a Forager Hut programmatically, fill
@@ -93,15 +95,15 @@ func _process(_delta: float) -> bool:
 			_tick()
 			# mouths=4: berries 50 -> eat 4 -> 46 -> capped yield min(6, 4) -> 50.
 			# Mushrooms (uncapped): yield roundi(2*3*0.4*1.25)=3 vs 2 without
-			# foreman; accumulated 12 -> 14 over stages 3-4 -> 17 now.
+			# foreman; accumulated 30 -> 32 (stage 3) -> 34 (stage 4) -> 37 now.
 			if _zone.stockpile.get("Berries", -1) != 50:
 				_fail("berries exceeded cap with foreman: %s" % str(_zone.stockpile))
 				return true
 			var mushrooms: int = _zone.stockpile.get("Mushrooms", -1)
-			if mushrooms != 17:
-				_fail("foreman bonus wrong: mushrooms %d (expected 17 = 14 + 3)" % mushrooms)
+			if mushrooms != 37:
+				_fail("foreman bonus wrong: mushrooms %d (expected 37 = 34 + 3)" % mushrooms)
 				return true
-			print("SMOKE: foreman bonus verified — mushrooms 14 -> 17 (+3 with +25% mult vs +2 base), berries stay capped at 50")
+			print("SMOKE: foreman bonus verified — mushrooms 34 -> 37 (+3 with +25% mult vs +2 base), berries stay capped at 50")
 			_stage = 6
 		6:
 			# Housing cap: 4/4 (auto-filled by the tent) — any external
