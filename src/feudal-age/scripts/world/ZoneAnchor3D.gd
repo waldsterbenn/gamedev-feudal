@@ -52,6 +52,7 @@ func _apply_zone_extent() -> void:
 
 func initialize(node: ZoneNode) -> void:
 	zone_node = node
+	_decorate_biome()
 	
 	# Register this zone into the shared FiefStateResource context
 	var api = ServiceLocator.get_management_service()
@@ -65,6 +66,17 @@ func initialize(node: ZoneNode) -> void:
 
 	if not zone_node.building_ordered.is_connected(_on_building_ordered):
 		zone_node.building_ordered.connect(_on_building_ordered)
+
+## Creates (once) the child decorator and scatters props for the zone's biome.
+func _decorate_biome() -> void:
+	if zone_node == null:
+		return
+	var decorator: ZoneBiomeDecorator = get_node_or_null("Biome") as ZoneBiomeDecorator
+	if decorator == null:
+		decorator = ZoneBiomeDecorator.new()
+		decorator.name = "Biome"
+		add_child(decorator)
+	decorator.decorate(zone_node.node_id, zone_node.biome_id)
 
 func toggle_management_view(is_active: bool) -> void:
 	if visual_mesh:

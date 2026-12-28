@@ -9,17 +9,26 @@ extends SceneTree
 
 const MIN_ZONE_RADIUS: float = 20.0
 const MIN_BUILDING_RING_RADIUS: float = 12.0
+## Props per zone: forest 30+4+15=49, meadow 18+6+35=59, fen 14+12+25=51.
+const EXPECTED_PROPS := {1: 49, 2: 59, 3: 51, 4: 59, 5: 49}
 const ANCHOR_SCRIPT_PATH := "res://scripts/world/ZoneAnchor3D.gd"
+const DECORATOR_SCRIPT_PATH := "res://scripts/world/ZoneBiomeDecorator.gd"
 
 var _gc: Node = null
 var _frames: int = 0
 var _anchor_script: Script = null
+var _decorator_script: Script = null
 
 func _process(_delta: float) -> bool:
 	if _anchor_script == null:
 		_anchor_script = load(ANCHOR_SCRIPT_PATH) as Script
 		if _anchor_script == null:
 			_fail("ZoneAnchor3D.gd failed to load")
+			return true
+	if _decorator_script == null:
+		_decorator_script = load(DECORATOR_SCRIPT_PATH) as Script
+		if _decorator_script == null:
+			_fail("ZoneBiomeDecorator.gd failed to load")
 			return true
 	if _gc == null:
 		var gc_scene: PackedScene = load("res://scenes/gamecoordinator/GameCoordinator.tscn")
@@ -35,8 +44,8 @@ func _process(_delta: float) -> bool:
 	_verify_and_quit()
 	return true
 
-func _anchor_const(key: String) -> float:
-	var constants: Dictionary = _anchor_script.get_script_constant_map()
+func _script_const(script: Script, key: String) -> float:
+	var constants: Dictionary = script.get_script_constant_map()
 	return float(constants.get(key, 0.0))
 
 func _verify_and_quit() -> void:
@@ -49,8 +58,9 @@ func _verify_and_quit() -> void:
 		_fail("ZoneContainer missing under WorldSimulation")
 		return
 
-	var zone_radius: float = _anchor_const("ZONE_RADIUS")
-	var building_ring_radius: float = _anchor_const("BUILDING_RING_RADIUS")
+	var zone_radius: float = _script_const(_anchor_script, "ZONE_RADIUS")
+	var building_ring_radius: float = _script_const(_anchor_script, "BUILDING_RING_RADIUS")
+	var min_clear_radius: float = _script_const(_decorator_script, "MIN_CLEAR_RADIUS")
 	if zone_radius < MIN_ZONE_RADIUS:
 		_fail("ZONE_RADIUS %.1f < %.1f" % [zone_radius, MIN_ZONE_RADIUS])
 		return
@@ -82,10 +92,57 @@ func _verify_and_quit() -> void:
 					anchors[i].coordinator_id, anchors[j].coordinator_id, distance, 2.0 * zone_radius])
 				return
 
+	var total_props: int = 0
+	for anchor in anchors:
+		var biome: Node = anchor.get_node_or_null("Biome")
+		if biome == null:
+			_fail("Zone %d has no Biome decorator (expected %d props)" % [anchor.coordinator_id, EXPECTED_PROPS.get(anchor.coordinator_id, 0)])
+			return
+		var expected: int = EXPECTED_PROPS.get(anchor.coordinator_id, -1)
+		if biome.get_child_count() != expected:
+			_fail("Zone %d expected %d biome props, found %d" % [anchor.coordinator_id, expected, biome.get_child_count()])
+			return
+		total_props += biome.get_child_count()
+		for prop in biome.get_children():
+			var dx: float = prop.global_position.x - anchor.global_position.x
+			var dz: float = prop.global_position.z - anchor.global_position.z
+			var offset: float = Vector2(dx, dz).length()
+			if offset < min_clear_radius or offset > zone_radius:
+				_fail("Zone %d prop at %.1f m outside [%.1f, %.1f]" % [
+					anchor.coordinator_id, offset, min_clear_radius, zone_radius])
+				return
+			if not _has_material_override(prop):
+				_fail("Zone %d prop %s has no material override" % [anchor.coordinator_id, prop.name])
+				return
+			if not _has_visible_mesh(prop):
+				_fail("Zone %d prop %s has no visible MeshInstance3D" % [anchor.coordinator_id, prop.name])
+				return
+
 	print("SMOKE: zone extents ok — radius=%.1f ring=%.1f anchors=%d" % [
 		zone_radius, building_ring_radius, anchors.size()])
+	print("SMOKE: biomes ok — %d props across 5 zones" % total_props)
 	print("SMOKE: PASS")
 	quit(0)
+
+func _has_material_override(node: Node) -> bool:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for surface in mesh_instance.mesh.get_surface_count():
+				if mesh_instance.get_surface_override_material(surface) != null:
+					return true
+	for child in node.get_children():
+		if _has_material_override(child):
+			return true
+	return false
+
+func _has_visible_mesh(node: Node) -> bool:
+	if node is MeshInstance3D and node.visible:
+		return true
+	for child in node.get_children():
+		if _has_visible_mesh(child):
+			return true
+	return false
 
 func _fail(reason: String) -> void:
 	printerr("SMOKE: FAIL — " + reason)

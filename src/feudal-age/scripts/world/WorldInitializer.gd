@@ -10,6 +10,7 @@ func _ready() -> void:
 		{
 			"id": 1,
 			"name": "Ironwood Hollow",
+			"biome": BiomeLibrary.FOREST,
 			"pos": Vector3(10.0, 78.0, 10.0),
 			"fertilities": {"Timber": 0.8, "Cereals": 0.3, "Berries": 0.5, "Mushrooms": 0.4},
 			"initial_stockpile": {"Timber": 30, "Berries": 10, "Mushrooms": 10},
@@ -21,6 +22,7 @@ func _ready() -> void:
 		{
 			"id": 2,
 			"name": "Millstone Ridge",
+			"biome": BiomeLibrary.MEADOW,
 			"pos": Vector3(70.0, 78.0, 20.0),
 			"fertilities": {"Timber": 0.6, "Cereals": 0.6, "Berries": 0.3, "Mushrooms": 0.2},
 			"initial_populants": [
@@ -30,6 +32,7 @@ func _ready() -> void:
 		{
 			"id": 3,
 			"name": "Ashfen Crossing",
+			"biome": BiomeLibrary.FEN,
 			"pos": Vector3(0.0, 78.0, 60.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
@@ -40,6 +43,7 @@ func _ready() -> void:
 		{
 			"id": 4,
 			"name": "Hadsten",
+			"biome": BiomeLibrary.MEADOW,
 			"pos": Vector3(65.0, 78.0, 85.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
@@ -50,6 +54,7 @@ func _ready() -> void:
 		{
 			"id": 5,
 			"name": "Tranbjerg",
+			"biome": BiomeLibrary.FOREST,
 			"pos": Vector3(120.0, 78.0, 45.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
@@ -64,6 +69,7 @@ func _ready() -> void:
 		var zone_node = ZoneNode.new()
 		zone_node.node_id = data["id"]
 		zone_node.node_name = data["name"]
+		zone_node.biome_id = data.get("biome", BiomeLibrary.MEADOW)
 		zone_node.fertilities = data["fertilities"]
 		zone_node.current_tier = ZoneNode.SettlementTier.WILDERNESS
 		if data.has("initial_stockpile"):
