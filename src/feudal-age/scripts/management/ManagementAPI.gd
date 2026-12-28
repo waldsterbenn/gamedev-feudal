@@ -192,6 +192,8 @@ func get_node_inspection_data(node_id: int) -> Dictionary:
 		"famine_banked": node.stockpile.get("Berries", 0) + node.stockpile.get("Mushrooms", 0),
 		"famine_needed": node.local_workers.size() * node.FAMINE_EXIT_BUFFER,
 		"famine_deficit": node.famine_deficit,
+		"food_days": node.get_food_days_remaining(),
+		"food_total": node.stockpile.get("Berries", 0) + node.stockpile.get("Mushrooms", 0),
 		"work_through_famine": node.work_through_famine,
 		"camp_organization": int(node.camp_organization),
 		"org_bonus_pct": int(minf(node.camp_organization, 25.0)),
@@ -214,10 +216,14 @@ func establish_camp(node_id: int, owner_id: String = "player") -> void:
 		return
 
 	node.current_tier = ZoneNode.SettlementTier.CAMP
+	# Camp-start cushion: founding provisions give the player time to build
+	# the Tent and Forager Hut before starvation bites.
+	var granted: int = node.grant_founding_provisions()
 
 	var tier_name = ZoneNode.SettlementTier.keys()[node.current_tier]
 	settlement_tier_changed.emit(node_id, tier_name)
-	EventBus.ui.message_logged.emit("Camp established at %s." % node.node_name, "info")
+	EventBus.ui.message_logged.emit("Camp established at %s — founding provisions: +%d rations (~%d days)." % [
+		node.node_name, granted, granted / maxi(1, node.local_workers.size())], "info")
 	_wire_starving_toast(node)
 	_wire_housing_fill(node)
 	_auto_queue_tent(node)

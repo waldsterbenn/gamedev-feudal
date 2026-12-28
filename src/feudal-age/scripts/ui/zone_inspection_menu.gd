@@ -5,6 +5,9 @@ extends PanelContainer
 @onready var tier_label: Label = %TierLabel
 @onready var canopy_bar: ProgressBar = %CanopyBar
 @onready var org_bar: ProgressBar = %OrgBar
+@onready var food_section: VBoxContainer = %FoodSection
+@onready var food_title_label: Label = %FoodTitleLabel
+@onready var food_bar: ProgressBar = %FoodBar
 @onready var famine_panel: PanelContainer = %FaminePanel
 @onready var off_land_label: Label = %OffLandLabel
 @onready var timber_label: Label = %TimberValueLabel
@@ -47,6 +50,10 @@ func _apply_key_hints() -> void:
 var _wt_key_hint: String = "T"
 
 var _active_node_id: int = -1
+
+## Food countdown bar: full bar = this many days of reserves (beyond it the
+## bar stays full and the label still reports the exact day count).
+const FOOD_BAR_MAX_DAYS: float = 15.0
 
 ## Slice blueprints the player can cycle and order (orderable in pinned scope #47)
 const BLUEPRINT_PATHS: Array[String] = [
@@ -93,6 +100,28 @@ func _refresh_display_metrics() -> void:
 	canopy_bar.value = data["canopy"] * 100.0
 	# Camp Organization gauge (#91 v4): 0-100, mirrors the canopy bar
 	org_bar.value = data.get("camp_organization", 0)
+	# Food countdown: days until starvation at the current net burn rate.
+	# Only shown when starvation is actually pending — a camp whose food
+	# supplies are dwindling (net burn < 0) or already in famine. Hidden in
+	# wilderness and when production keeps the pantry stable/growing.
+	var is_wilderness_zone: bool = data["is_camp_creatable"]
+	var food_days: int = data.get("food_days", -1)
+	var show_food_countdown: bool = not is_wilderness_zone and (food_days >= 0 or data.get("famine_latched", false))
+	food_section.visible = show_food_countdown
+	if show_food_countdown:
+		if food_days < 0:
+			food_days = 0
+		food_bar.value = minf(float(food_days), FOOD_BAR_MAX_DAYS)
+		if data.get("famine_latched", false):
+			food_title_label.text = "🌾 Food reserves exhausted — FAMINE"
+			food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
+		else:
+			var day_word: String = "day" if food_days == 1 else "days"
+			food_title_label.text = "🍽 Food reserves: %d %s until starvation" % [food_days, day_word]
+			if food_days <= 3:
+				food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
+			else:
+				food_title_label.remove_theme_color_override("font_color")
 	# Per-resource stockpiling trend arrows (#92): ▲ building, ▼ draining
 	var trends: Dictionary = data.get("stock_trends", {})
 	timber_label.text = "%s 🪵 %d" % [_trend_arrow(trends, "Timber"), data["timber_stock"]]
