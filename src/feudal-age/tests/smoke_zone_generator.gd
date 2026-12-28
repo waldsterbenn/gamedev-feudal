@@ -60,6 +60,17 @@ func _verify(generator: RefCounted) -> void:
 			_fail("duplicate zone name %s" % zone_name)
 			return
 		names[zone_name] = true
+		var populants: Array = zone.get("populants", [])
+		if populants.is_empty():
+			_fail("zone %d has no initial populants" % (i + 1))
+			return
+		for pop in populants:
+			if not pop.has("offset") or not pop.has("qualification"):
+				_fail("zone %d populant entry malformed: %s" % [i + 1, str(pop)])
+				return
+			if not ["forager", "unskilled", "woodcutter"].has(String(pop["qualification"])):
+				_fail("zone %d populant unknown qualification %s" % [i + 1, str(pop["qualification"])])
+				return
 
 	# 2. Pairwise spacing >= 48 m.
 	for i in zones.size():

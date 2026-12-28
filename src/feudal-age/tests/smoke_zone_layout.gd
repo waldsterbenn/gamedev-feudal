@@ -133,12 +133,15 @@ func _verify_and_quit() -> void:
 		_fail("Starter zone has no woodcutter resident")
 		return
 
-	# Non-starter zones use the generated biome.
+	# Non-starter zones use the generated biome and are inhabited from boot.
 	for i in anchors.size():
 		var anchor2: Node = anchors[i]
 		var exp2: Dictionary = expected[i]
 		if int(anchor2.zone_node.node_id) != 1 and String(anchor2.zone_node.biome_id) != String(exp2["biome"]):
 			_fail("Zone %d biome %s != generated %s" % [i + 1, anchor2.zone_node.biome_id, exp2["biome"]])
+			return
+		if anchor2.zone_node.local_workers.is_empty():
+			_fail("Zone %d has no residents (generator populants not spawned)" % (i + 1))
 			return
 
 	print("SMOKE: zone layout ok — %d zones generated in %dx%d area, starter zone intact" % [

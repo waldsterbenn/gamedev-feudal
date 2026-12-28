@@ -5,7 +5,7 @@ extends RefCounted
 ## area (X = width, Z = height; Y is resolved later from the terrain service)
 ## and a zone count, it returns one manifest Dictionary per zone:
 ##   {"id": int, "name": String, "pos": Vector3, "biome": String,
-##    "fertilities": Dictionary}
+##    "fertilities": Dictionary, "populants": Array}
 ## Deterministic for a given seed.
 
 ## Zones must stay at least this far apart so their discs never overlap
@@ -33,6 +33,14 @@ const NAME_ROOTS: Array = [
 ]
 const NAME_SUFFIXES: Array = [
 	"Hollow", "Ridge", "Crossing", "Ford", "Reach", "Vale", "Barrow", "Stead",
+]
+
+## Residents scattered in every generated zone (WorldInitializer replaces zone
+## 1's list with the starter camp package). Keeps the world populated so other
+## zones are inhabited from boot.
+const DEFAULT_POPULANTS: Array = [
+	{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
+	{"offset": Vector3(2.5, 0.0, -0.5), "qualification": "unskilled"},
 ]
 
 ## Generates `zone_count` zone manifests inside a rectangle of
@@ -83,6 +91,7 @@ func generate(
 			"pos": Vector3(point.x, 0.0, point.y),
 			"biome": biome_id,
 			"fertilities": _roll_fertilities(rng, biome_id),
+			"populants": DEFAULT_POPULANTS.duplicate(true),
 		})
 	return result
 

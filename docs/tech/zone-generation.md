@@ -13,14 +13,17 @@
   returns `[]` and pushes an error.
 - Algorithm: seeded dart throwing (minimum-distance rejection sampling) with a
   deterministic shuffled-grid fallback for tight areas; same seed → same layout.
-- Each manifest is `{id, name, pos, biome, fertilities}`: ids are `1..N`; biome
-  is rolled from `forest` / `meadow` / `fen`; fertilities are rolled per resource
-  within per-biome ranges; names combine word lists and are de-duplicated.
+- Each manifest is `{id, name, pos, biome, fertilities, populants}`: ids are
+  `1..N`; biome is rolled from `forest` / `meadow` / `fen`; fertilities are
+  rolled per resource within per-biome ranges; names combine word lists and are
+  de-duplicated; `populants` is a fixed list (one forager + one unskilled
+  resident) so every zone is inhabited at boot.
 - `scripts/world/WorldInitializer.gd` exposes `@export` parameters `area_width`
   (default 160), `area_height` (default 120), `zone_count` (default 5) and
   `generation_seed` (default 1337). Zone id 1 always gets the fixed starter
-  package (forest biome, fixed fertility, stockpile, 2 residents) so a fresh
-  game is playable; all other zones use the generated biome/fertility.
+  package (forest biome, fixed fertility, stockpile, 2 residents incl. a
+  woodcutter) so a fresh game is playable; all other zones use the generated
+  biome/fertility and the generator's default residents.
 - Tests: `tests/smoke_zone_generator.gd` (unit: bounds, spacing, determinism,
   parametrisation, infeasible guard), `tests/smoke_zone_layout.gd` (boot builds
   anchors matching the generator and the starter package).

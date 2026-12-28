@@ -43,7 +43,7 @@ func _ready() -> void:
 		zone_node.fertilities = (data["fertilities"] as Dictionary).duplicate()
 		zone_node.current_tier = ZoneNode.SettlementTier.WILDERNESS
 
-		var populants: Array = []
+		var populants: Array = (data["populants"] as Array).duplicate()
 		if zone_node.node_id == START_ZONE_ID:
 			zone_node.biome_id = START_ZONE_BIOME
 			zone_node.fertilities = START_ZONE_FERTILITIES.duplicate()
