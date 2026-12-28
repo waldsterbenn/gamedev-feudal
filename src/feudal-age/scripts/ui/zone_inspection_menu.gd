@@ -101,27 +101,27 @@ func _refresh_display_metrics() -> void:
 	# Camp Organization gauge (#91 v4): 0-100, mirrors the canopy bar
 	org_bar.value = data.get("camp_organization", 0)
 	# Food countdown: days until starvation at the current net burn rate.
-	# Hidden in wilderness (no camp = nobody eating).
+	# Only shown when starvation is actually pending — a camp whose food
+	# supplies are dwindling (net burn < 0) or already in famine. Hidden in
+	# wilderness and when production keeps the pantry stable/growing.
 	var is_wilderness_zone: bool = data["is_camp_creatable"]
-	food_section.visible = not is_wilderness_zone
-	if not is_wilderness_zone:
-		var food_days: int = data.get("food_days", -1)
+	var food_days: int = data.get("food_days", -1)
+	var show_food_countdown: bool = not is_wilderness_zone and (food_days >= 0 or data.get("famine_latched", false))
+	food_section.visible = show_food_countdown
+	if show_food_countdown:
 		if food_days < 0:
-			food_bar.value = FOOD_BAR_MAX_DAYS
-			food_title_label.text = "🍽 Food reserves: stable — no starvation ahead"
-			food_title_label.remove_theme_color_override("font_color")
+			food_days = 0
+		food_bar.value = minf(float(food_days), FOOD_BAR_MAX_DAYS)
+		if data.get("famine_latched", false):
+			food_title_label.text = "🌾 Food reserves exhausted — FAMINE"
+			food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
 		else:
-			food_bar.value = minf(float(food_days), FOOD_BAR_MAX_DAYS)
-			if data.get("famine_latched", false):
-				food_title_label.text = "🌾 Food reserves exhausted — FAMINE"
+			var day_word: String = "day" if food_days == 1 else "days"
+			food_title_label.text = "🍽 Food reserves: %d %s until starvation" % [food_days, day_word]
+			if food_days <= 3:
 				food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
 			else:
-				var day_word: String = "day" if food_days == 1 else "days"
-				food_title_label.text = "🍽 Food reserves: %d %s until starvation" % [food_days, day_word]
-				if food_days <= 3:
-					food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
-				else:
-					food_title_label.remove_theme_color_override("font_color")
+				food_title_label.remove_theme_color_override("font_color")
 	# Per-resource stockpiling trend arrows (#92): ▲ building, ▼ draining
 	var trends: Dictionary = data.get("stock_trends", {})
 	timber_label.text = "%s 🪵 %d" % [_trend_arrow(trends, "Timber"), data["timber_stock"]]

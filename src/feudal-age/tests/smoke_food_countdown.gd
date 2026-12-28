@@ -100,6 +100,25 @@ func _process(_delta: float) -> bool:
 				_fail("low-food warning not tinted (expected red font override)")
 				return true
 			print("SMOKE: low-food countdown — '%s', bar %f/%f" % [title.text, bar.value, bar.max_value])
+			_stage = 45
+		45:
+			# Stable supply: a producing forager keeps the pantry from
+			# dwindling -> food_days = -1 and the countdown section hides.
+			_force_complete("forager_hut")
+			if not _api.adjust_job_target(1, "forager", 1):
+				_fail("forager posting refused with a completed hut")
+				return true
+			_gc._on_simulation_tick_elapsed()
+			var data: Dictionary = _api.get_node_inspection_data(1)
+			if data.get("food_days", 0) != -1:
+				_fail("food_days with producing forager: %s (expected -1 = stable)" % str(data.get("food_days")))
+				return true
+			_menu.open_inspection_window(1)
+			var section: Control = _menu.get_node("%FoodSection")
+			if section.visible:
+				_fail("food countdown visible while supplies are stable")
+				return true
+			print("SMOKE: steady supply — countdown hidden (food_days=-1)")
 			_stage = 5
 		5:
 			# Run out: famine latches, countdown hits 0 and reads FAMINE.
@@ -136,6 +155,26 @@ func _process(_delta: float) -> bool:
 			quit(0)
 			return true
 	return false
+
+## Completes (ordering first if needed) the building of the given id.
+func _force_complete(building_id: String) -> Resource:
+	var bp: Resource = load("res://data/blueprints/%s.tres" % building_id)
+	if bp == null:
+		return null
+	for building in _zone.buildings:
+		if building.blueprint.building_id == building_id:
+			building.is_completed = true
+			building.construction_progress = building.blueprint.total_work_required
+			_zone.building_completed.emit(_zone.node_id, building_id)
+			return building
+	_api.order_building(1, bp)
+	for building in _zone.buildings:
+		if building.blueprint.building_id == building_id:
+			building.is_completed = true
+			building.construction_progress = building.blueprint.total_work_required
+			_zone.building_completed.emit(_zone.node_id, building_id)
+			return building
+	return null
 
 func _fail(reason: String) -> void:
 	print("SMOKE: FAIL — " + reason)
