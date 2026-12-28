@@ -309,16 +309,45 @@ After adding new FBX/PNG assets, force Godot to generate `.import` files without
 godot --path ./src/my-project --editor --quit --headless
 ```
 
+### Synty pack models: identify the family before wiring materials
+
+Synty packs are NOT uniform. Vikings/Adventure/Knights FBX = one mesh + single
+opaque atlas (`Texture_01.png`, one `StandardMaterial3D`). Nature Biomes FBX =
+**7 sibling `MeshInstance3D` per tree** (`…_LOD0..3`, `…_Branches_LOD0..2`), all
+visible by default, useless imported material names (`lambertNNNN`), and a
+vertex-color-masked leaf/trunk shader. Rules that save a broken first attempt:
+
+- Hide every node whose name contains `_LOD` and does not end with `_LOD0`;
+  identify branch-card meshes by node name (`contains("branches")`), never by
+  surface/material name.
+- Check the pack's `MaterialList_*.txt` for slot names, then recover the exact
+texture pair from the `.unitypackage` (`.mat` YAML `_Leaf_Texture` /
+  `_Trunk_Texture` guids) instead of guessing from filenames.
+- Probe FBX structure in a throwaway scratch Godot project (minimal
+  `project.godot` + `--import` + headless probe) so the game repo's `.godot`
+  cache is never touched; print node names, surface material names, vertex
+  color distribution and `mesh.get_aabb()`.
+- Nature trees are 10–15 m native (vs 3.6 m pines) with the AABB bottom below
+the origin — give them their own scale range and `y_offset`.
+
+Full recipe, shader and `.unitypackage` extraction commands:
+`references/synty-fbx-assets.md`.
+
 ## Pitfalls
 
 - `OS.find_keycode_from_string()` takes BARE keycode names ("E", "ESCAPE", "TAB", "F12") — `KEY_`-prefixed strings return `KEY_NONE` (verified on 4.7.2). Same for `.tres` keybinding configs: store bare names. `OS.get_keycode_string()` output also has no `KEY_` prefix. Modifier enums: only `KEY_SHIFT` / `KEY_CTRL` / `KEY_ALT` exist — `KEY_SHIFT_LEFT` / `KEY_SHIFT_RIGHT` / `KEY_CTRL_LEFT` are NOT declared and fail at parse time; detect the modifier with `Input.is_key_pressed(KEY_SHIFT)`.
 - Slash-properties like `surface_material_override/0` are READ-ONLY as subscripts — `mesh.surface_material_override/0 = mat` fails with "Only identifier, attribute access, and subscription access can be used as assignment target". Use the accessors: `mesh.set_surface_override_material(0, mat)` and `mesh.get_surface_override_material(0)`. When a shared `.tres` material needs per-instance mutation (e.g. ghost alpha), `duplicate()` it and assign the copy — mutating the shared resource recolors every instance in the scene.
-- Adding a new `class_name` script and running `--headless --quit` immediately → `Could not find type "X" in current scope` parse errors. The global class cache (`.godot/global_script_class_cache.cfg`) only updates on an editor scan: run `godot --path <proj> --headless --editor --quit` once after adding new `class_name` scripts, then re-run the gate.
+- Adding a new `class_name` script and running `--headless --quit` immediately → `Could not find type "X" in current scope` parse errors. The global class cache (`.godot/global_script_class_cache.cfg`) only updates on an editor/import scan: run `godot --path <proj> --headless --import` (or `--editor --quit`) once after adding new `class_name` scripts, then re-run the gate and any `--script` tests that rely on the class cache. Commit the generated `.uid` next to the new script.
 - `pgrep -f "godot --path <proj>"` matches its own Hermes shell wrapper command line (the pattern string appears in `bash -c ...`) — kills your own command with SIGKILL instead of the game. Verify with `pgrep -af` (shows the actual process args) or check `ps -p <pid>` before killing.
 - Don't use `global` incorrectly in GDScript 4 — `global` references an external variable; declaring one uses `var`. Incorrect use (`global _frames` inside a function when `_frames` is declared at module level) causes parse errors.
 - Don't use `?:` ternary syntax — GDScript 4 uses `if-else` expressions (`value if condition else other`), not C-style ternary. `quit(ok ? 0 : 1)` fails at parse time; replace with explicit `if ok: ... else: ...` blocks.
 - Broken `.tscn` `.gd` references — after renaming/moving scripts (`NpcPeasant.gd` → `NPC.gd`), grep all `.tscn` (`grep -r 'old_name' src/feudal-age/scenes/`) and patch the `ext_resource` path before opening the scene in the editor. A missing script produces "Failed loading resource" and "Cannot set object script" errors.
 - Changing a shared gameplay constant or starting-state value (starting stockpile, ration/food constants, establishment grants) breaks existing smoke tests that assert exact numbers (`smoke_building_capacity.gd` hardcodes starting Berries/Mushrooms and per-tick totals). Grep `tests/` for the affected resource names and re-derive every downstream expected number; updating only your new test leaves the suite red.
+- **One gameplay dimension, one source of truth.** A size/radius authored as a script const AND serialized in the `.tscn` (collision shape radius, mesh radius, ring) drifts the moment someone edits one of them. Keep the const on the script and apply it in `_ready()` to `collision_shape.shape` and the mesh (`CylinderShape3D.radius`, `TorusMesh.inner_radius/outer_radius`), so the scene file holds only placeholder numbers. Sub-resources of an instanced scene are shared between instances — writing the same value from every instance is safe, but per-instance differences need `duplicate()`.
+- **`Mesh` has no `material` property — cast.** `visual_mesh.mesh.material` fails to type-check when `mesh` is typed as `Mesh`; only `PrimitiveMesh` declares `material`. Use `if visual_mesh.mesh is PrimitiveMesh: mat = (visual_mesh.mesh as PrimitiveMesh).material`.
+- **TDD red step in Godot may be a parse error, not an assertion.** A smoke test that references a const or `class_name` that does not exist yet fails to parse (`Invalid access to property or key 'X'` / `Could not find type`), which still counts as red but looks nothing like `SMOKE: FAIL — ...`. When planning or reporting a staged TDD sequence, say explicitly which red output is expected at each stage (parse error vs assertion), and create new `class_name` scripts before the test that references them. The project gate (`--headless --quit`) does not load `tests/`; run the smoke script directly after every edit.
+- **Smoke-assert the requirement, not the literal.** Assert `ZONE_RADIUS >= MIN` and derived invariants (anchor spacing `>= 2 * radius`, prop distance within `[MIN_CLEAR, RADIUS]`, exact prop counts keyed by the domain field that actually determines them — e.g. `zone_node.biome_id` → 49/59/51 — not by instance id) rather than only `const == 24.0` — the requirement survives retuning, a snapshot of a number does not, and a per-id map breaks the moment biomes/placement are procedurally rolled.
+- **Replacing hardcoded spawn/boot data with a generator: keep the generator pure and preserve the starter fixture.** Put placement/roll logic in a `RefCounted` with no `EventBus`/`ServiceLocator`/`ZoneAnchor3D` references (carry constraint defaults like min spacing/edge margin as constants and accept them as optional parameters; the wiring node passes the real radius-derived values) so a `--script` smoke test can `load()` and call it directly — and so the validator/compile order never drags autoloads into the test. Keep a fixed exported seed default for reproducible layouts, and overlay the starter/fixture package on id 1 in the wiring layer (`WorldInitializer`) rather than inside the generator, so smoke tests that drive id 1's residents/stockpile keep passing untouched. Write the integration smoke test to assert boot output equals the generator output for the node's exported parameter values — if the old hardcoded layout is still there it fails as red. Before deleting the hand-written list, inventory what the old data furnished OUTSIDE the starter zone: grep `tests/` for every boot fixture they rely on (e.g. a housing-cap check needs a registered resident assigned to a zone other than id 1) and have the generator emit those too (e.g. a `populants` list per manifest) — otherwise every id-1 test stays green and a suite member fails late with "no external populant available".
 - Always validate before claiming — `validate_godot.py` catches format/load-steps errors; `.uid` warnings are normal and don't block. Report `PASS`, exit code, and any warnings honestly — don't invent a clean pass.
 
 ## Headless SceneTree (`--script`) smoke / debug patterns
@@ -336,7 +365,11 @@ When a smoke test asserts resource production growth, read the current allocatio
 
 Always validate smoke scripts (`tests/smoke_slice.gd`) and repro instruments (`tests/debug_populants.gd`, `tests/debug_step.gd`) with `python ./skills/godot-gdscript/scripts/validate_godot.py <file>`. Keep debug scripts in-tree (`tests/debug_invest_*.gd`) rather than deleting them — they are the reproducible evidence for any future registration or tick-economy bug.
 
-See `references/headless-smoke.md` for the full smoke-test recipe (data-layer seeding, tick loop, assertions, exit 0/1).
+Smoke scripts must not reference autoload-dependent `class_name` scripts as identifiers (`child is ZoneAnchor3D`, `ZoneAnchor3D.ZONE_RADIUS`) — `--script` compiles the test before autoloads exist and fails with `Compile Error: Identifier not found: EventBus`. Load the script at runtime, compare `child.get_script()`, and read constants via `get_script_constant_map()`.
+
+See `references/headless-smoke.md` for the full smoke-test recipe (data-layer seeding, tick loop, world-structure/prop/material assertions, exit 0/1).
+
+For visual acceptance, render screenshots from a temporary windowed SceneTree script (camera + `root.get_texture().get_image().save_png()`) and inspect with vision — recipe and pitfalls in `references/visual-verification.md`.
 
 ## Validation Checks Reference (validate_godot.py)
 - Ensures `format=3` (Godot 4).
@@ -345,4 +378,6 @@ See `references/headless-smoke.md` for the full smoke-test recipe (data-layer se
 - Blocks GDScript keywords in TSCN/TRES files.
 - Enforces strict typing and return arrows `->` in GDScript.
 - Blocks Godot 3 patterns (`yield`, `connect("string")`).
+- **Errors** on `get_node("string/path")` inside `.gd` (use `$Path`, `@onready`, or typed refs) and on any `res://...` literal in the checked file whose target does not exist on disk; **warns** (not fails) on untyped `var x =` and `func` without `->`. So code written in a plan must use typed locals/returns and existing `res://` paths to pass at exit 0.
+- The validator does not parse `.gdshader` or docs (`.md`); skip it for those and use a `ls`/`grep` existence check instead.
 - Script location: `skills/godot-gdscript/scripts/validate_godot.py` (repo `skills/` dir, symlinked into the gamedev profile's skills).
