@@ -1,69 +1,21 @@
 extends PanelContainer
+## Zone inspection ledger (redesign of the original single-column panel).
+## Reads one snapshot from ManagementAPI and lays it out as a fixed-header,
+## scrolling ledger with a pinned footer:
+##   header (tier, name, canopy/fertility)
+##   body   (famine banner, land gauges, stockpile chips, workforce steppers,
+##           blueprint rows, construction progress, standing buildings)
+##   footer (peasants, work-through toggle in famine, primary Order/Establish)
+## Job rows and blueprint rows are cloned from hidden templates under
+## Templates/ so all styling stays in the scene; the script only sets text,
+## textures, visibility and a few state colours. No game rules live here.
 
-# Unique-name node references (set % on nodes in scene editor)
-@onready var node_name_label: Label = %NodeNameLabel
-@onready var tier_label: Label = %TierLabel
-@onready var canopy_bar: ProgressBar = %CanopyBar
-@onready var org_bar: ProgressBar = %OrgBar
-@onready var food_section: VBoxContainer = %FoodSection
-@onready var food_title_label: Label = %FoodTitleLabel
-@onready var food_bar: ProgressBar = %FoodBar
-@onready var famine_panel: PanelContainer = %FaminePanel
-@onready var off_land_label: Label = %OffLandLabel
-@onready var timber_label: Label = %TimberValueLabel
-@onready var berries_label: Label = %BerriesValueLabel
-@onready var mushrooms_label: Label = %MushroomsValueLabel
-@onready var iron_ore_label: Label = %IronOreValueLabel
-@onready var tools_label: Label = %ToolsValueLabel
-@onready var peasants_label: Label = %WorkersHeader
-@onready var establish_camp_button: Button = %EstablishCampButton
-@onready var build_button: Button = %BuildButton
-@onready var cycle_blueprint_button: Button = %CycleBlueprintButton
-@onready var blueprint_selection_label: Label = %BlueprintSelectionLabel
-@onready var buildings_list_label: Label = %BuildingsListLabel
-@onready var woodcutter_label: Label = %WoodcutterLabel
-@onready var forager_label: Label = %ForagerLabel
-@onready var iron_miner_label: Label = %IronMinerLabel
-@onready var make_tool_label: Label = %MakeToolLabel
-@onready var builder_label: Label = %BuilderLabel
-@onready var foreman_label: Label = %ForemanLabel
-@onready var starving_label: Label = %StarvingLabel
-@onready var famine_explain_label: Label = %FamineExplainLabel
-@onready var work_through_button: Button = %WorkThroughButton
-@onready var work_through_desc_label: Label = %WorkThroughDescLabel
-@onready var post_forager_button: Button = %PostForagerButton
-@onready var post_woodcutter_button: Button = %PostWoodcutterButton
-@onready var post_foreman_button: Button = %PostForemanButton
-@onready var post_iron_miner_button: Button = %PostIronMinerButton
-@onready var post_make_tool_button: Button = %PostMakeToolButton
-@onready var close_button: Button = %CloseButton
-
-## Composes button labels from the key-binding config (single source of truth)
-func _apply_key_hints() -> void:
-	var bindings: KeyBindingSet = load("res://data/ui/keybindings.tres")
-	if bindings == null:
-		return
-	establish_camp_button.text = "⛺ Establish Work Camp  (%s)" % bindings.get_display("establish_camp")
-	build_button.text = "🔨 Order Construction  (%s)" % bindings.get_display("order_building")
-	cycle_blueprint_button.text = "🔁 Cycle Blueprint  (%s)" % bindings.get_display("cycle_blueprint")
-	post_forager_button.text = "🌿 Forager +1  (%s / Shift+%s)" % [bindings.get_display("post_forager"), bindings.get_display("post_forager")]
-	post_woodcutter_button.text = "🪵 Woodcutter +1  (%s / Shift+%s)" % [bindings.get_display("post_woodcutter"), bindings.get_display("post_woodcutter")]
-	post_foreman_button.text = "🎖 Foreman +1  (%s / Shift+%s)" % [bindings.get_display("post_foreman"), bindings.get_display("post_foreman")]
-	post_iron_miner_button.text = "⛏ Iron Miner +1  (%s / Shift+%s)" % [bindings.get_display("post_iron_miner"), bindings.get_display("post_iron_miner")]
-	post_make_tool_button.text = "🔨 Make Tool +1  (%s / Shift+%s)" % [bindings.get_display("post_make_tool"), bindings.get_display("post_make_tool")]
-	work_through_button.text = "⛏ Work through starvation: OFF  (%s)" % bindings.get_display("work_through")
-	_wt_key_hint = bindings.get_display("work_through")
-	close_button.text = "✕ Close  (%s)" % bindings.get_display("close_menu")
-
-var _wt_key_hint: String = "T"
-
-var _active_node_id: int = -1
-
+# ---------------------------------------------------------------- constants
 ## Food countdown bar: full bar = this many days of reserves (beyond it the
 ## bar stays full and the label still reports the exact day count).
 const FOOD_BAR_MAX_DAYS: float = 15.0
 
-## Slice blueprints the player can cycle and order (orderable in pinned scope #47)
+## Blueprints the player can select and order.
 const BLUEPRINT_PATHS: Array[String] = [
 	"res://data/blueprints/tent.tres",
 	"res://data/blueprints/forager_hut.tres",
@@ -71,230 +23,686 @@ const BLUEPRINT_PATHS: Array[String] = [
 	"res://data/blueprints/foremans_tent.tres",
 	"res://data/blueprints/smithy.tres",
 ]
-var _blueprint_index: int = 0
 
+const BLUEPRINT_ICONS: Dictionary = {
+	"tent": "res://assets/ui/icons/icon_tent.svg",
+	"forager_hut": "res://assets/ui/icons/icon_leaf.svg",
+	"lumber_camp": "res://assets/ui/icons/icon_timber.svg",
+	"foremans_tent": "res://assets/ui/icons/icon_badge.svg",
+	"smithy": "res://assets/ui/icons/icon_tools.svg",
+}
+
+## Job categories shown in the Workforce section (rows cloned from template).
+const JOB_DEFS: Array[Dictionary] = [
+	{"key": "woodcutter", "name": "Woodcutter", "sub": "Fells timber", "icon": "res://assets/ui/icons/icon_timber.svg"},
+	{"key": "forager", "name": "Forager", "sub": "Berries & mushrooms", "icon": "res://assets/ui/icons/icon_leaf.svg"},
+	{"key": "iron_miner", "name": "Iron Miner", "sub": "Digs iron ore", "icon": "res://assets/ui/icons/icon_iron.svg"},
+	{"key": "make_tool", "name": "Toolmaker", "sub": "Iron ore → tools", "icon": "res://assets/ui/icons/icon_tools.svg"},
+	{"key": "foreman", "name": "Foreman", "sub": "", "icon": "res://assets/ui/icons/icon_badge.svg"},
+]
+
+const JOB_NAMES: Dictionary = {
+	"woodcutter": "Woodcutter",
+	"forager": "Forager",
+	"iron_miner": "Iron Miner",
+	"make_tool": "Toolmaker",
+	"foreman": "Foreman",
+}
+
+## API tier keys are enum names (CAMP, VILLAGE...); the badge shows player copy.
+const TIER_NAMES: Dictionary = {
+	"WILDERNESS": "Wilderness",
+	"CAMP": "Work Camp",
+	"FARM": "Farm",
+	"MANOR": "Manor",
+	"VILLAGE": "Village",
+	"TOWN": "Town",
+}
+
+## Stockpile rows: API field -> trend key + label node names in the scene.
+const STOCK_DEFS: Array[Dictionary] = [
+	{"field": "timber_stock", "trend": "Timber", "value_node": "TimberValueLabel", "trend_node": "TimberTrendLabel"},
+	{"field": "berry_stock", "trend": "Berries", "value_node": "BerriesValueLabel", "trend_node": "BerriesTrendLabel"},
+	{"field": "mushroom_stock", "trend": "Mushrooms", "value_node": "MushroomsValueLabel", "trend_node": "MushroomsTrendLabel"},
+	{"field": "iron_ore_stock", "trend": "Iron Ore", "value_node": "IronOreValueLabel", "trend_node": "IronOreTrendLabel"},
+	{"field": "tools_stock", "trend": "Tools", "value_node": "ToolsValueLabel", "trend_node": "ToolsTrendLabel"},
+]
+
+const BUILDING_ICONS: Dictionary = {
+	"Tent": "res://assets/ui/icons/icon_tent.svg",
+	"Forager Hut": "res://assets/ui/icons/icon_leaf.svg",
+	"Lumber Camp": "res://assets/ui/icons/icon_timber.svg",
+	"Foreman's Tent": "res://assets/ui/icons/icon_badge.svg",
+	"Smithy": "res://assets/ui/icons/icon_tools.svg",
+}
+
+const HAMMER_ICON: String = "res://assets/ui/icons/icon_hammer.svg"
+
+const COLOR_VALUE: Color = Color(0.902, 0.776, 0.518)
+const COLOR_VALUE_LOW: Color = Color(0.859, 0.655, 0.282)
+const COLOR_VALUE_DANGER: Color = Color(1.0, 0.541, 0.416)
+const COLOR_TREND_UP: Color = Color(0.604, 0.718, 0.447)
+const COLOR_TREND_DOWN: Color = Color(1.0, 0.541, 0.416)
+const COLOR_TREND_FLAT: Color = Color(0.561, 0.506, 0.404)
+const COLOR_FREE: Color = Color(0.604, 0.718, 0.447)
+const COLOR_FORAGING: Color = Color(0.910, 0.702, 0.631)
+const COLOR_COST_OK: Color = Color(0.141, 0.110, 0.075)
+const COLOR_COST_OK_BORDER: Color = Color(0.353, 0.275, 0.157, 0.45)
+const COLOR_COST_NO: Color = Color(0.224, 0.086, 0.063)
+const COLOR_COST_NO_BORDER: Color = Color(0.486, 0.204, 0.137)
+const COLOR_FOOD_FILL_GOLD: Color = Color(0.788, 0.635, 0.353)
+const COLOR_FOOD_FILL_AMBER: Color = Color(0.859, 0.655, 0.282)
+const COLOR_FOOD_FILL_RED: Color = Color(0.886, 0.408, 0.290)
+const COLOR_WT_ON_FONT: Color = Color(1.0, 0.906, 0.690)
+const COLOR_WT_OFF_FONT: Color = Color(1.0, 0.780, 0.714)
+const COLOR_BTN_TEXT: Color = Color(0.110, 0.078, 0.035)
+const COLOR_BTN_DISABLED: Color = Color(0.431, 0.376, 0.286)
+const COLOR_STEP_ICON: Color = Color(0.749, 0.690, 0.580)
+const COLOR_STEP_ICON_OFF: Color = Color(0.561, 0.506, 0.404, 0.35)
+
+# ---------------------------------------------------------------- unique nodes
+@onready var tier_label: Label = %TierLabel
+@onready var famine_badge: PanelContainer = %FamineBadge
+@onready var zone_id_label: Label = %ZoneIdLabel
+@onready var close_button: Button = %CloseButton
+@onready var node_name_label: Label = %NodeNameLabel
+@onready var meta_label: Label = %MetaLabel
+@onready var body_scroll: ScrollContainer = %BodyScroll
+@onready var wild_section: VBoxContainer = %WildSection
+@onready var famine_panel: PanelContainer = %FaminePanel
+@onready var famine_title: Label = %FamineTitle
+@onready var starving_label: Label = %StarvingLabel
+@onready var famine_sub_label: Label = %FamineSubLabel
+@onready var famine_bar_row: HBoxContainer = %FamineBarRow
+@onready var famine_bar: ProgressBar = %FamineBar
+@onready var famine_bar_label: Label = %FamineBarLabel
+@onready var famine_explain_label: Label = %FamineExplainLabel
+@onready var details_button: Button = %DetailsButton
+@onready var land_title: Label = %LandTitle
+@onready var canopy_bar: ProgressBar = %CanopyBar
+@onready var canopy_value_label: Label = %CanopyValueLabel
+@onready var org_row: HBoxContainer = %OrgRow
+@onready var org_bar: ProgressBar = %OrgBar
+@onready var org_value_label: Label = %OrgValueLabel
+@onready var org_note_label: Label = %OrgNoteLabel
+@onready var food_section: VBoxContainer = %FoodSection
+@onready var food_bar: ProgressBar = %FoodBar
+@onready var food_value_label: Label = %FoodValueLabel
+@onready var food_note_label: Label = %FoodNoteLabel
+@onready var timber_fert_row: HBoxContainer = %TimberFertRow
+@onready var tf_bar: ProgressBar = %TFBar
+@onready var tf_value_label: Label = %TFValueLabel
+@onready var wild_note: Label = %WildNote
+@onready var stores_section: VBoxContainer = %StoresSection
+@onready var workforce_section: VBoxContainer = %WorkforceSection
+@onready var workforce_title: Label = %WorkforceTitle
+@onready var jobs_list: VBoxContainer = %JobsList
+@onready var workforce_note_label: Label = %WorkforceNoteLabel
+@onready var construction_section: VBoxContainer = %ConstructionSection
+@onready var blueprints_list: VBoxContainer = %BlueprintsList
+@onready var ip_header: Label = %IPHeader
+@onready var ip_list: VBoxContainer = %InProgressList
+@onready var standing_row: HBoxContainer = %StandingRow
+@onready var standing_label: Label = %StandingLabel
+@onready var inline_order_button: Button = %InlineOrderButton
+@onready var peasants_box: HBoxContainer = %PeasantsBox
+@onready var peasants_label: Label = %PeasantsLabel
+@onready var free_label: Label = %FreeLabel
+@onready var work_through_button: Button = %WorkThroughButton
+@onready var order_button: Button = %OrderButton
+@onready var establish_camp_button: Button = %EstablishCampButton
+
+# ---------------------------------------------------------------- templates
+@onready var job_row_template: PanelContainer = $Templates/JobRowTemplate
+@onready var off_land_row_template: PanelContainer = $Templates/OffLandRowTemplate
+@onready var free_row_template: PanelContainer = $Templates/FreeRowTemplate
+@onready var blueprint_row_template: PanelContainer = $Templates/BlueprintRowTemplate
+@onready var blueprint_selected_probe: PanelContainer = $Templates/BlueprintSelectedProbe
+@onready var wt_on_probe: PanelContainer = $Templates/WtOnStyleProbe
+@onready var wt_on_hover_probe: PanelContainer = $Templates/WtOnHoverStyleProbe
+@onready var ip_row_template: HBoxContainer = $Templates/InProgressRowTemplate
+
+# ---------------------------------------------------------------- state
+var _active_node_id: int = -1
+var _blueprint_index: int = 0
+var _blueprints: Array[BuildingData] = []
+var _job_rows: Dictionary = {}
+var _bp_rows: Array[Dictionary] = []
+var _ip_rows: Array[Dictionary] = []
+var _ip_signature: String = ""
+var _stock_rows: Dictionary = {}
+var _off_land_row: PanelContainer
+var _free_row: PanelContainer
+var _free_row_badge: Label
+var _bp_style_normal: StyleBox
+var _bp_style_selected: StyleBox
+var _wt_style_off: StyleBox
+var _wt_style_off_hover: StyleBox
+var _wt_style_on: StyleBox
+var _wt_style_on_hover: StyleBox
+var _food_fill: StyleBoxFlat
+var _famine_fill: StyleBoxFlat
+var _wt_key_hint: String = "T"
+var _order_key_hint: String = "B"
+var _details_open: bool = false
+var _last_timber: int = 0
+
+# ---------------------------------------------------------------- lifecycle
 func _ready() -> void:
-	establish_camp_button.pressed.connect(_on_establish_camp_pressed)
-	build_button.pressed.connect(_on_build_button_pressed)
-	cycle_blueprint_button.pressed.connect(_cycle_blueprint)
-	post_forager_button.pressed.connect(_on_post_forager_pressed)
-	post_woodcutter_button.pressed.connect(_on_post_woodcutter_pressed)
-	post_foreman_button.pressed.connect(_on_post_foreman_pressed)
-	post_iron_miner_button.pressed.connect(_on_post_iron_miner_pressed)
-	post_make_tool_button.pressed.connect(_on_post_make_tool_pressed)
-	work_through_button.pressed.connect(_on_work_through_pressed)
+	_bp_style_normal = blueprint_row_template.get_theme_stylebox("panel")
+	_bp_style_selected = blueprint_selected_probe.get_theme_stylebox("panel")
+	_wt_style_off = work_through_button.get_theme_stylebox("normal")
+	_wt_style_off_hover = work_through_button.get_theme_stylebox("hover")
+	_wt_style_on = wt_on_probe.get_theme_stylebox("panel")
+	_wt_style_on_hover = wt_on_hover_probe.get_theme_stylebox("panel")
+	_food_fill = (food_bar.get_theme_stylebox("fill") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	food_bar.add_theme_stylebox_override("fill", _food_fill)
+	_famine_fill = (famine_bar.get_theme_stylebox("fill") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	famine_bar.add_theme_stylebox_override("fill", _famine_fill)
+
+	_load_blueprints()
+	_build_stock_rows()
+	_build_job_rows()
+	_build_famine_rows()
+	_build_blueprint_rows()
+
 	close_button.pressed.connect(_on_close_pressed)
+	order_button.pressed.connect(_on_order_pressed)
+	inline_order_button.pressed.connect(_on_order_pressed)
+	establish_camp_button.pressed.connect(_on_establish_camp_pressed)
+	work_through_button.pressed.connect(_on_work_through_pressed)
+	details_button.pressed.connect(_on_details_pressed)
+
 	# Live refresh: the panel follows stockpile growth on every day tick
 	EventBus.day_ticked.connect(_on_day_ticked)
 	# Keyboard blueprint cycling / ordering (C and B keys emit the requests)
 	EventBus.ui.blueprint_cycle_requested.connect(_cycle_blueprint)
-	EventBus.ui.blueprint_order_requested.connect(_on_build_button_pressed)
-	_apply_key_hints()
+	EventBus.ui.blueprint_order_requested.connect(_on_order_pressed)
 
+	_apply_key_hints()
+	_refresh_blueprint_selection()
+
+# ---------------------------------------------------------------- setup
+## Finds a child inside a cloned template row (names are unique per row).
+func _find(root_node: Node, node_name: String) -> Node:
+	return root_node.find_child(node_name, true, false)
+
+## Decorative icon child inside a composite button (built in the scene).
+func _button_icon(button: Button) -> TextureRect:
+	return button.find_child("Icon", true, false) as TextureRect
+
+## Composes button labels from the key-binding config (single source of truth)
+func _apply_key_hints() -> void:
+	var bindings: KeyBindingSet = load("res://data/ui/keybindings.tres") as KeyBindingSet
+	if bindings == null:
+		return
+	_wt_key_hint = bindings.get_display("work_through")
+	_order_key_hint = bindings.get_display("order_building")
+	establish_camp_button.text = "Establish Work Camp  (%s)" % bindings.get_display("establish_camp")
+	close_button.tooltip_text = "Close  (%s)" % bindings.get_display("close_menu")
+	_update_order_buttons()
+
+func _load_blueprints() -> void:
+	for path in BLUEPRINT_PATHS:
+		if not ResourceLoader.exists(path):
+			continue
+		var bp: BuildingData = load(path) as BuildingData
+		if bp != null:
+			_blueprints.append(bp)
+
+func _build_stock_rows() -> void:
+	for def in STOCK_DEFS:
+		_stock_rows[String(def["field"])] = {
+			"trend_key": String(def["trend"]),
+			"value": _find(self, String(def["value_node"])) as Label,
+			"trend": _find(self, String(def["trend_node"])) as Label,
+		}
+
+func _build_job_rows() -> void:
+	for def in JOB_DEFS:
+		var key: String = String(def["key"])
+		var row: PanelContainer = job_row_template.duplicate() as PanelContainer
+		row.name = "Job_" + key
+		jobs_list.add_child(row)
+		var icon: TextureRect = _find(row, "Icon") as TextureRect
+		icon.texture = load(String(def["icon"])) as Texture2D
+		(_find(row, "Name") as Label).text = String(def["name"])
+		(_find(row, "Sub") as Label).text = String(def["sub"])
+		var minus_button: Button = _find(row, "Minus") as Button
+		var plus_button: Button = _find(row, "Plus") as Button
+		var count_label: Label = _find(row, "Count") as Label
+		minus_button.pressed.connect(_on_step_pressed.bind(key, -1))
+		plus_button.pressed.connect(_on_step_pressed.bind(key, 1))
+		_job_rows[key] = {
+			"row": row,
+			"sub": _find(row, "Sub") as Label,
+			"count": count_label,
+			"minus": minus_button,
+			"plus": plus_button,
+			"minus_icon": _button_icon(minus_button),
+			"plus_icon": _button_icon(plus_button),
+		}
+
+func _build_famine_rows() -> void:
+	_off_land_row = off_land_row_template.duplicate() as PanelContainer
+	_off_land_row.name = "OffLandRow"
+	_off_land_row.visible = false
+	jobs_list.add_child(_off_land_row)
+	_free_row = free_row_template.duplicate() as PanelContainer
+	_free_row.name = "FreeWorkersRow"
+	_free_row.visible = false
+	jobs_list.add_child(_free_row)
+	_free_row_badge = _find(_free_row, "BadgeLabel") as Label
+
+func _build_blueprint_rows() -> void:
+	for i in _blueprints.size():
+		var bp: BuildingData = _blueprints[i]
+		var row: PanelContainer = blueprint_row_template.duplicate() as PanelContainer
+		row.name = "Blueprint_%d" % i
+		blueprints_list.add_child(row)
+		var icon: TextureRect = _find(row, "Icon") as TextureRect
+		icon.texture = load(_blueprint_icon(bp)) as Texture2D
+		(_find(row, "Name") as Label).text = bp.display_name
+		(_find(row, "Gives") as Label).text = _blueprint_gives_text(bp)
+		var cost_panel: PanelContainer = _find(row, "Cost") as PanelContainer
+		var cost_style: StyleBoxFlat = (cost_panel.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		cost_panel.add_theme_stylebox_override("panel", cost_style)
+		var amount_label: Label = _find(row, "Amount") as Label
+		amount_label.text = str(int(bp.build_cost.get("Timber", 0)))
+		var cost_icon: TextureRect = _find(row, "CostIcon") as TextureRect
+		var row_button: Button = _find(row, "RowButton") as Button
+		row_button.pressed.connect(_on_blueprint_pressed.bind(i))
+		_bp_rows.append({
+			"panel": row,
+			"cost_style": cost_style,
+			"cost_label": amount_label,
+			"cost_icon": cost_icon,
+		})
+
+func _blueprint_icon(bp: BuildingData) -> String:
+	return String(BLUEPRINT_ICONS.get(bp.building_id, HAMMER_ICON))
+
+## Player-facing summary of what a blueprint adds: housing or job slots.
+func _blueprint_gives_text(bp: BuildingData) -> String:
+	var parts: PackedStringArray = []
+	if bp.housing_capacity > 0:
+		parts.append("+%d residents" % bp.housing_capacity)
+	var job_types: Array[String] = []
+	if bp.job_type != "" and bp.job_type != "housing":
+		job_types.append(bp.job_type)
+	for extra in bp.extra_job_types:
+		if not job_types.has(extra):
+			job_types.append(extra)
+	for job_type in job_types:
+		parts.append("+%d %s" % [bp.max_jobs, String(JOB_NAMES.get(job_type, job_type.capitalize()))])
+	return " · ".join(parts)
+
+# ---------------------------------------------------------------- public API
 func open_inspection_window(node_id: int) -> void:
 	EventBus.ui.debug("open_inspection_window node_id=" + str(node_id))
 	_active_node_id = node_id
+	_details_open = false
 	_refresh_blueprint_selection()
 	_refresh_display_metrics()
+	body_scroll.scroll_vertical = 0
 
-## Queries ManagementAPI and populates every display field
+# ---------------------------------------------------------------- refresh
+## Queries ManagementAPI and populates every display field in place (never
+## rebuilds rows on a refresh, so the scroll position survives day ticks).
 func _refresh_display_metrics() -> void:
-	var api = ServiceLocator.get_management_service()
+	var api: Variant = ServiceLocator.get_management_service()
 	if not api:
 		return
 	var data: Dictionary = api.get_node_inspection_data(_active_node_id)
 	if data.is_empty():
 		return
 
-	node_name_label.text = data["node_name"]
-	tier_label.text = data["tier_name"].capitalize()
-	canopy_bar.value = data["canopy"] * 100.0
-	# Camp Organization gauge (#91 v4): 0-100, mirrors the canopy bar
-	org_bar.value = data.get("camp_organization", 0)
-	# Food countdown: days until starvation at the current net burn rate.
-	# Only shown when starvation is actually pending — a camp whose food
-	# supplies are dwindling (net burn < 0) or already in famine. Hidden in
-	# wilderness and when production keeps the pantry stable/growing.
-	var is_wilderness_zone: bool = data["is_camp_creatable"]
-	var food_days: int = data.get("food_days", -1)
-	var show_food_countdown: bool = not is_wilderness_zone and (food_days >= 0 or data.get("famine_latched", false))
-	food_section.visible = show_food_countdown
-	if show_food_countdown:
-		if food_days < 0:
-			food_days = 0
-		food_bar.value = minf(float(food_days), FOOD_BAR_MAX_DAYS)
-		if data.get("famine_latched", false):
-			food_title_label.text = "🌾 Food reserves exhausted — FAMINE"
-			food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
-		else:
-			var day_word: String = "day" if food_days == 1 else "days"
-			food_title_label.text = "🍽 Food reserves: %d %s until starvation" % [food_days, day_word]
-			if food_days <= 3:
-				food_title_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
-			else:
-				food_title_label.remove_theme_color_override("font_color")
-	# Per-resource stockpiling trend arrows (#92): ▲ building, ▼ draining
-	var trends: Dictionary = data.get("stock_trends", {})
-	timber_label.text = "%s 🪵 %d" % [_trend_arrow(trends, "Timber"), data["timber_stock"]]
-	berries_label.text = "%s 🫐 %d" % [_trend_arrow(trends, "Berries"), data["berry_stock"]]
-	mushrooms_label.text = "%s 🍄 %d" % [_trend_arrow(trends, "Mushrooms"), data["mushroom_stock"]]
-	iron_ore_label.text = "%s ⛏ %d" % [_trend_arrow(trends, "Iron Ore"), data.get("iron_ore_stock", 0)]
-	tools_label.text = "%s 🔨 %d" % [_trend_arrow(trends, "Tools"), data.get("tools_stock", 0)]
-
-	# Per-job rows show ASSIGNED / CAP where cap = completed-building slots
-	# (#88): "wanted" targets no longer render — buildings define capacity.
-	# Assignment buttons/rows hidden until the category's building exists —
-	# a job cannot be posted into nothing (#90).
+	var is_wilderness: bool = bool(data["is_camp_creatable"])
+	var latched: bool = bool(data.get("famine_latched", false))
+	var worker_count: int = int(data.get("worker_count", 0))
 	var jobs: Dictionary = data["job_assignments"]
 	var caps: Dictionary = data["job_caps"]
-	var peasant_count: int = api.get_node_worker_count(_active_node_id)
-	peasants_label.text = "👷 Peasants: %d" % peasant_count
-	woodcutter_label.get_parent().visible = caps["woodcutter"] > 0
-	woodcutter_label.text = "🪵 Woodcutter %d/%d" % [jobs["woodcutter"]["assigned"], caps["woodcutter"]]
-	forager_label.get_parent().visible = caps["forager"] > 0
-	forager_label.text = "🌿 Forager %d/%d" % [jobs["forager"]["assigned"], caps["forager"]]
-	iron_miner_label.get_parent().visible = caps.get("iron_miner", 0) > 0
-	iron_miner_label.text = "⛏ Iron Miner %d/%d" % [jobs["iron_miner"]["assigned"], caps["iron_miner"]]
-	make_tool_label.get_parent().visible = caps.get("make_tool", 0) > 0
-	make_tool_label.text = "🔨 Make Tool %d/%d" % [jobs["make_tool"]["assigned"], caps["make_tool"]]
-	builder_label.text = "🔨 Builders %d (free workers, auto)" % jobs["builder"]["assigned"]
-	foreman_label.get_parent().visible = caps["foreman"] > 0
-	if jobs["foreman"]["assigned"] > 0:
-		foreman_label.text = "🎖 Foreman %d/%d · Organization %d/100 → +%d%% resources" % [
-			jobs["foreman"]["assigned"], caps["foreman"], data.get("camp_organization", 0), data.get("org_bonus_pct", 0)]
+
+	# --- header
+	node_name_label.text = String(data["node_name"])
+	var tier_key: String = String(data["tier_name"])
+	tier_label.text = String(TIER_NAMES.get(tier_key, tier_key.capitalize())).to_upper()
+	zone_id_label.text = "Zone %d" % int(data["node_id"])
+	var canopy_pct: float = float(data["canopy"]) * 100.0
+	canopy_bar.value = canopy_pct
+	canopy_value_label.text = "%d%%" % roundi(canopy_pct)
+	meta_label.text = "Canopy %d%% · Timber fertility %.2f" % [roundi(canopy_pct), float(data["timber_fertility"])]
+	famine_badge.visible = latched
+
+	# --- organization gauge
+	var org: int = int(data.get("camp_organization", 0))
+	var org_bonus: int = int(data.get("org_bonus_pct", 0))
+	org_bar.value = float(org)
+	org_value_label.text = "%d/100" % org
+	var foreman_assigned: int = int(jobs["foreman"]["assigned"])
+	if foreman_assigned > 0:
+		org_note_label.text = "Foreman holds it steady · +%d%% yields" % org_bonus
 	else:
-		foreman_label.text = "🎖 Foreman %d/%d · grows Organization +10/day (decays without one)" % [jobs["foreman"]["assigned"], caps["foreman"]]
-	# Famine state block (#92): status, crawl progress, escape options.
-	# The whole block lives in a FaminePanel box (readability, #91 v4) —
-	# the panel is the single visibility writer for the block; inner
-	# widgets toggle only their own extras.
-	var latched: bool = data.get("famine_latched", false)
-	# Famine rows (#91 v4.3): during famine ALL peasants live off the land,
-	# so the other category rows would just read 0 — hide them, show only
-	# the 🌾 row. The +1 post buttons stay (postings apply on recovery).
+		org_note_label.text = "No foreman — decays daily"
+
+	# --- food countdown (shown only while starvation is pending or latched)
+	var food_days: int = int(data.get("food_days", -1))
+	var show_food: bool = not is_wilderness and (food_days >= 0 or latched)
+	food_section.visible = show_food
+	if show_food:
+		var days: int = maxi(food_days, 0)
+		food_bar.value = minf(float(days), FOOD_BAR_MAX_DAYS)
+		food_value_label.text = "%d %s" % [days, "day" if days == 1 else "days"]
+		if latched:
+			food_value_label.add_theme_color_override("font_color", COLOR_VALUE_DANGER)
+			food_note_label.text = "Reserves exhausted — foragers repay the debt first."
+			_food_fill.bg_color = COLOR_FOOD_FILL_RED
+		elif food_days <= 3:
+			food_value_label.add_theme_color_override("font_color", COLOR_VALUE_LOW)
+			food_note_label.text = "Running out at the current burn — post foragers or ration."
+			_food_fill.bg_color = COLOR_FOOD_FILL_AMBER
+		else:
+			food_value_label.add_theme_color_override("font_color", COLOR_VALUE)
+			food_note_label.text = "until starvation at the current burn rate."
+			_food_fill.bg_color = COLOR_FOOD_FILL_GOLD
+
+	# --- stockpile rows: value + per-day trend
+	var trends: Dictionary = data.get("stock_trends", {})
+	for field_key in _stock_rows.keys():
+		var stock_row: Dictionary = _stock_rows[field_key]
+		(stock_row["value"] as Label).text = str(int(data.get(String(field_key), 0)))
+		var trend_label: Label = stock_row["trend"] as Label
+		var delta: int = int(trends.get(String(stock_row["trend_key"]), 0))
+		if delta > 0:
+			trend_label.text = "+%d" % delta
+			trend_label.add_theme_color_override("font_color", COLOR_TREND_UP)
+		elif delta < 0:
+			trend_label.text = "-%d" % absi(delta)
+			trend_label.add_theme_color_override("font_color", COLOR_TREND_DOWN)
+		else:
+			trend_label.text = "0"
+			trend_label.add_theme_color_override("font_color", COLOR_TREND_FLAT)
+
+	# --- workforce: one stepper row per built role, off-land row in famine.
+	# The stepper edits the posted target (what the API accepts immediately);
+	# "assigned" settles on the next day tick, so the row mirrors the target.
+	var posted_total: int = 0
+	for job_key in JOB_NAMES.keys():
+		posted_total += int(jobs[String(job_key)]["target"])
+	var free_workers: int = maxi(0, worker_count - posted_total)
+	workforce_title.text = "WORKFORCE" if latched else "WORKFORCE · %d PEASANTS" % worker_count
+	_off_land_row.visible = latched
 	if latched:
-		woodcutter_label.get_parent().visible = false
-		forager_label.get_parent().visible = false
-		iron_miner_label.get_parent().visible = false
-		make_tool_label.get_parent().visible = false
-		foreman_label.get_parent().visible = false
-		builder_label.visible = false
+		for def in JOB_DEFS:
+			(_job_rows[String(def["key"])]["row"] as Control).visible = false
+		(_find(_off_land_row, "BadgeLabel") as Label).text = "%d / %d" % [int(data.get("famine", 0)), worker_count]
+		_free_row.visible = false
+		workforce_note_label.visible = true
+		workforce_note_label.text = "Postings are locked during famine — they resume when it lifts."
 	else:
-		builder_label.visible = true
-	var banked: int = data.get("famine_banked", 0)
-	var needed: int = data.get("famine_needed", 0)
-	var has_status: bool = latched or data.get("starving", 0) > 0
+		var hidden_roles: PackedStringArray = []
+		for def in JOB_DEFS:
+			var key: String = String(def["key"])
+			var row_data: Dictionary = _job_rows[key]
+			var row_control: Control = row_data["row"] as Control
+			var cap: int = int(caps.get(key, 0))
+			var posted: int = int(jobs[key]["target"])
+			row_control.visible = cap > 0
+			if cap <= 0:
+				hidden_roles.append(String(def["name"]))
+				continue
+			(row_data["count"] as Label).text = "%d/%d" % [posted, cap]
+			if key == "foreman":
+				(row_data["sub"] as Label).text = "+%d%% yields" % org_bonus
+			var can_remove: bool = posted > 0
+			var can_add: bool = posted < cap and free_workers > 0
+			(row_data["minus"] as Button).disabled = not can_remove
+			(row_data["plus"] as Button).disabled = not can_add
+			(row_data["minus_icon"] as TextureRect).modulate = COLOR_STEP_ICON if can_remove else COLOR_STEP_ICON_OFF
+			(row_data["plus_icon"] as TextureRect).modulate = COLOR_STEP_ICON if can_add else COLOR_STEP_ICON_OFF
+		_free_row.visible = true
+		_free_row_badge.text = "%d free" % free_workers
+		if hidden_roles.size() > 0:
+			workforce_note_label.visible = true
+			workforce_note_label.text = "No workplace yet for %s." % ", ".join(hidden_roles)
+		else:
+			workforce_note_label.visible = false
+
+	# --- construction: blueprint affordability, progress rows, standing list
+	_last_timber = int(data["timber_stock"])
+	for i in _bp_rows.size():
+		var bp: BuildingData = _blueprints[i]
+		_set_row_affordable(_bp_rows[i], _last_timber >= int(bp.build_cost.get("Timber", 0)))
+	_update_order_buttons()
+
+	var buildings: Array = data["buildings"]
+	var in_progress: Array[Dictionary] = []
+	var sig_parts: PackedStringArray = []
+	for entry in buildings:
+		var building: Dictionary = entry
+		if bool(building["completed"]):
+			continue
+		in_progress.append(building)
+		sig_parts.append("%s:%d" % [String(building["name"]), int(building["total"])])
+	var signature: String = "|".join(sig_parts)
+	if signature != _ip_signature:
+		_rebuild_progress_rows(in_progress)
+		_ip_signature = signature
+	else:
+		_update_progress_rows(in_progress)
+	ip_header.visible = in_progress.size() > 0
+	ip_list.visible = in_progress.size() > 0
+	_refresh_standing(buildings)
+
+	# --- famine banner
+	var starving: int = int(data.get("starving", 0))
+	var has_status: bool = latched or starving > 0
 	famine_panel.visible = has_status
-	starving_label.visible = has_status
-	# "Living off the land" is a worker category during famine (#91) —
-	# shown in the jobs list like woodcutter/forager/foreman, cap = all.
-	off_land_label.get_parent().visible = latched
+	famine_title.visible = latched
+	famine_sub_label.visible = latched
+	famine_bar_row.visible = latched
+	details_button.visible = latched
+	famine_explain_label.visible = latched and _details_open
+	details_button.text = "Hide details" if _details_open else "What is happening?"
 	if latched:
-		off_land_label.text = "🌾 Living off the land %d/%d" % [
-			data.get("famine", 0), data.get("worker_count", 0)]
-	famine_explain_label.visible = latched
-	work_through_button.visible = latched
-	work_through_desc_label.visible = latched
-	if latched:
-		var deficit: int = data.get("famine_deficit", 0)
-		var position: int = banked - deficit
-		if deficit > 0:
-			starving_label.text = "🌾 FAMINE — %d living off the land · ration debt %d" % [data.get("famine", 0), deficit]
-		else:
-			starving_label.text = "🌾 FAMINE — %d living off the land, workplaces unmanned!" % data.get("famine", 0)
-		starving_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
+		var deficit: int = int(data.get("famine_deficit", 0))
+		var banked: int = int(data.get("famine_banked", 0))
+		var needed: int = maxi(1, int(data.get("famine_needed", 1)))
+		starving_label.text = "%d living off the land" % int(data.get("famine", 0))
+		famine_sub_label.text = "Workplaces unmanned · ration debt %d · Organization draining daily" % deficit
+		famine_bar.max_value = float(needed)
+		famine_bar.value = clampf(float(banked), 0.0, float(needed))
+		famine_bar_label.text = "%d / %d banked" % [banked, needed]
 		famine_explain_label.text = "Workplaces unmanned, construction paused (except work-through). " \
-			+ "The camp owes %d rations — foraging repays the debt first, then banks toward %d rations (%d/%d banked). " % [deficit, needed, position, needed] \
+			+ "The camp owes %d rations — foraging repays the debt first, then banks toward %d rations (%d/%d banked). " % [deficit, needed, banked - deficit, needed] \
 			+ "Only a clean ledger + full pantry ends the famine. Camp Organization drains daily."
-		work_through_desc_label.text = "Cost: working builders forage almost nothing — each builder slows the ration-debt repayment by 2 rations/day, so recovery stalls (small camps) or crawls (large camps) while this is ON. Benefit: construction proceeds at half speed. Toggle OFF to let the camp grind out of debt fastest."
-		work_through_button.text = "⛏ Work through starvation: %s  (%s)" % [
-			"ON" if data.get("work_through_famine", false) else "OFF", _wt_key_hint]
-	elif data.get("starving", 0) > 0:
-		starving_label.text = "⚠ %d starving — assign foragers!" % data["starving"]
-		starving_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.3))
 	else:
-		starving_label.text = ""
+		starving_label.text = "⚠ %d starving — assign foragers!" % starving
 
-	# Per-building construction progress (#70)
-	var lines: PackedStringArray = []
-	for b in data["buildings"]:
-		if b["completed"]:
-			lines.append("✔ %s — complete" % b["name"])
-		else:
-			lines.append("🔨 %s — %d/%d" % [b["name"], int(b["progress"]), int(b["total"])])
-	buildings_list_label.text = "\n".join(lines)
-
-	# Show contextual action buttons based on settlement state. Job buttons
-	# need BOTH a camp AND the category's completed building (#90) — caps
-	# are 0 at wilderness anyway, so the cap gate covers both.
-	var is_wilderness: bool = data["is_camp_creatable"]
+	# --- footer: peasants, work-through (famine), primary action
+	peasants_box.visible = not is_wilderness
+	peasants_label.text = "%d peasants" % worker_count
+	if latched:
+		free_label.text = "· foraging"
+		free_label.add_theme_color_override("font_color", COLOR_FORAGING)
+		free_label.visible = true
+	else:
+		free_label.text = "· %d free" % free_workers
+		free_label.add_theme_color_override("font_color", COLOR_FREE)
+		free_label.visible = free_workers > 0
+	work_through_button.visible = latched
+	var work_through_on: bool = bool(data.get("work_through_famine", false))
+	work_through_button.text = "Work through starvation: %s  (%s)" % ["ON" if work_through_on else "OFF", _wt_key_hint]
+	_style_work_through(work_through_on)
+	order_button.visible = not is_wilderness and not latched
+	inline_order_button.visible = not is_wilderness and latched
 	establish_camp_button.visible = is_wilderness
-	build_button.visible = not is_wilderness
-	# Assignment disabled during famine (#91 v4.3): the API hard-gates it;
-	# buttons render greyed. Build/order stays allowed.
-	cycle_blueprint_button.visible = not is_wilderness
-	blueprint_selection_label.visible = not is_wilderness
-	post_forager_button.visible = not is_wilderness and caps["forager"] > 0
-	post_forager_button.disabled = latched
-	post_woodcutter_button.disabled = latched
-	post_foreman_button.disabled = latched
-	post_iron_miner_button.disabled = latched
-	post_make_tool_button.disabled = latched
-	post_woodcutter_button.visible = not is_wilderness and caps["woodcutter"] > 0
-	post_foreman_button.visible = not is_wilderness and caps["foreman"] > 0
-	post_iron_miner_button.visible = not is_wilderness and caps.get("iron_miner", 0) > 0
-	post_make_tool_button.visible = not is_wilderness and caps.get("make_tool", 0) > 0
 
-func _on_establish_camp_pressed() -> void:
-	EventBus.ui.debug("Establish Camp pressed (node=" + " " + str(_active_node_id) + " " + ")")
-	var api = ServiceLocator.get_management_service()
+	# --- section visibility: wilderness shows the survey, camp shows the rest
+	wild_section.visible = is_wilderness
+	wild_note.visible = is_wilderness
+	timber_fert_row.visible = is_wilderness
+	land_title.visible = not is_wilderness
+	stores_section.visible = not is_wilderness
+	workforce_section.visible = not is_wilderness
+	construction_section.visible = not is_wilderness
+	org_row.visible = not is_wilderness
+	org_note_label.visible = not is_wilderness
+	if is_wilderness:
+		var fertility: float = float(data.get("timber_fertility", 0.0))
+		tf_bar.value = fertility * 100.0
+		tf_value_label.text = "%.2f" % fertility
+
+# ---------------------------------------------------------------- state paint
+func _set_row_affordable(row_data: Dictionary, affordable: bool) -> void:
+	var cost_style: StyleBoxFlat = row_data["cost_style"] as StyleBoxFlat
+	var cost_label: Label = row_data["cost_label"] as Label
+	var cost_icon: TextureRect = row_data["cost_icon"] as TextureRect
+	if affordable:
+		cost_style.bg_color = COLOR_COST_OK
+		cost_style.border_color = COLOR_COST_OK_BORDER
+		cost_label.add_theme_color_override("font_color", COLOR_VALUE)
+		cost_icon.modulate = COLOR_VALUE
+	else:
+		cost_style.bg_color = COLOR_COST_NO
+		cost_style.border_color = COLOR_COST_NO_BORDER
+		cost_label.add_theme_color_override("font_color", COLOR_VALUE_DANGER)
+		cost_icon.modulate = COLOR_VALUE_DANGER
+
+func _style_work_through(enabled: bool) -> void:
+	if enabled:
+		work_through_button.add_theme_stylebox_override("normal", _wt_style_on)
+		work_through_button.add_theme_stylebox_override("hover", _wt_style_on_hover)
+		work_through_button.add_theme_color_override("font_color", COLOR_WT_ON_FONT)
+		work_through_button.add_theme_color_override("font_hover_color", COLOR_WT_ON_FONT)
+		_button_icon(work_through_button).modulate = COLOR_WT_ON_FONT
+	else:
+		work_through_button.add_theme_stylebox_override("normal", _wt_style_off)
+		work_through_button.add_theme_stylebox_override("hover", _wt_style_off_hover)
+		work_through_button.add_theme_color_override("font_color", COLOR_WT_OFF_FONT)
+		work_through_button.add_theme_color_override("font_hover_color", COLOR_WT_OFF_FONT)
+		_button_icon(work_through_button).modulate = COLOR_WT_OFF_FONT
+
+func _refresh_standing(buildings: Array) -> void:
+	var order: Array[String] = []
+	var counts: Dictionary = {}
+	for entry in buildings:
+		var building: Dictionary = entry
+		if not bool(building["completed"]):
+			continue
+		var building_name: String = String(building["name"])
+		if not counts.has(building_name):
+			counts[building_name] = 0
+			order.append(building_name)
+		counts[building_name] = int(counts[building_name]) + 1
+	if order.is_empty():
+		standing_row.visible = false
+		return
+	var parts: PackedStringArray = []
+	for building_name in order:
+		var n: int = int(counts[building_name])
+		if n == 1:
+			parts.append(building_name)
+		else:
+			parts.append("%s ×%d" % [building_name, n])
+	standing_label.text = "Standing: " + " · ".join(parts)
+	standing_row.visible = true
+
+func _rebuild_progress_rows(in_progress: Array[Dictionary]) -> void:
+	# Keep the reader's place: detaching children collapses the scroll range
+	# for a frame, so remember the offset and re-apply it after re-adding.
+	var keep_scroll: int = body_scroll.scroll_vertical
+	for child in ip_list.get_children():
+		ip_list.remove_child(child)
+		child.queue_free()
+	_ip_rows.clear()
+	for i in in_progress.size():
+		var building: Dictionary = in_progress[i]
+		var row: HBoxContainer = ip_row_template.duplicate() as HBoxContainer
+		row.name = "Progress_%d" % i
+		ip_list.add_child(row)
+		var icon: TextureRect = _find(row, "Icon") as TextureRect
+		icon.texture = load(String(BUILDING_ICONS.get(String(building["name"]), HAMMER_ICON))) as Texture2D
+		(_find(row, "Name") as Label).text = String(building["name"])
+		_ip_rows.append({
+			"bar": _find(row, "Bar") as ProgressBar,
+			"amount": _find(row, "Amount") as Label,
+		})
+	_update_progress_rows(in_progress)
+	body_scroll.scroll_vertical = keep_scroll
+
+func _update_progress_rows(in_progress: Array[Dictionary]) -> void:
+	for i in mini(_ip_rows.size(), in_progress.size()):
+		var building: Dictionary = in_progress[i]
+		var total: float = maxf(1.0, float(building["total"]))
+		var progress: float = float(building["progress"])
+		var row_data: Dictionary = _ip_rows[i]
+		(row_data["bar"] as ProgressBar).value = clampf(progress / total * 100.0, 0.0, 100.0)
+		(row_data["amount"] as Label).text = "%d/%d" % [int(progress), int(total)]
+
+## Highlights the selected blueprint row and refreshes both Order buttons
+func _refresh_blueprint_selection() -> void:
+	for i in _bp_rows.size():
+		var row_panel: PanelContainer = _bp_rows[i]["panel"] as PanelContainer
+		if i == _blueprint_index:
+			row_panel.add_theme_stylebox_override("panel", _bp_style_selected)
+		else:
+			row_panel.add_theme_stylebox_override("panel", _bp_style_normal)
+	_update_order_buttons()
+
+func _update_order_buttons() -> void:
+	var bp: BuildingData = _selected_blueprint()
+	if bp == null:
+		order_button.text = "No blueprints"
+		inline_order_button.text = "No blueprints"
+		order_button.disabled = true
+		inline_order_button.disabled = true
+		return
+	var order_text: String = "Order %s  (%s)" % [bp.display_name, _order_key_hint]
+	order_button.text = order_text
+	inline_order_button.text = order_text
+	var affordable: bool = _last_timber >= int(bp.build_cost.get("Timber", 0))
+	order_button.disabled = not affordable
+	inline_order_button.disabled = not affordable
+	var icon_color: Color = COLOR_BTN_TEXT if affordable else COLOR_BTN_DISABLED
+	_button_icon(order_button).modulate = icon_color
+	_button_icon(inline_order_button).modulate = icon_color
+
+func _selected_blueprint() -> BuildingData:
+	if _blueprints.is_empty():
+		return null
+	return _blueprints[_blueprint_index % _blueprints.size()]
+
+# ---------------------------------------------------------------- input / actions
+func _on_step_pressed(job_key: String, delta: int) -> void:
+	EventBus.ui.debug("Adjust job %s %+d pressed (node=%d)" % [job_key, delta, _active_node_id])
+	var api: Variant = ServiceLocator.get_management_service()
 	if api:
-		api.establish_camp(_active_node_id)
+		var ok: bool = api.adjust_job_target(_active_node_id, job_key, delta)
+		EventBus.ui.debug("Adjust job %s result: %s" % [job_key, str(ok)])
 		_refresh_display_metrics()
 
-func _on_post_forager_pressed() -> void:
-	_post_job("forager", 1)
+func _on_blueprint_pressed(index: int) -> void:
+	_blueprint_index = index
+	var bp: BuildingData = _selected_blueprint()
+	if bp:
+		EventBus.ui.debug("Blueprint selected: " + bp.display_name)
+	_refresh_blueprint_selection()
 
-func _on_post_woodcutter_pressed() -> void:
-	_post_job("woodcutter", 1)
+func _cycle_blueprint() -> void:
+	if _blueprints.is_empty():
+		return
+	_blueprint_index = (_blueprint_index + 1) % _blueprints.size()
+	var bp: BuildingData = _selected_blueprint()
+	if bp:
+		EventBus.ui.debug("Blueprint selection cycled to " + bp.display_name)
+	_refresh_blueprint_selection()
 
-func _on_post_foreman_pressed() -> void:
-	_post_job("foreman", 1)
-
-func _on_post_iron_miner_pressed() -> void:
-	_post_job("iron_miner", 1)
-
-func _on_post_make_tool_pressed() -> void:
-	_post_job("make_tool", 1)
-
-func _on_work_through_pressed() -> void:
-	var api = ServiceLocator.get_management_service()
-	if api and _active_node_id != -1:
-		var data: Dictionary = api.get_node_inspection_data(_active_node_id)
-		api.toggle_work_through_famine(_active_node_id, not data.get("work_through_famine", false))
-		_refresh_display_metrics()
-
-func _post_job(job_type: String, slots: int) -> void:
-	EventBus.ui.debug("Post " + " " + str(job_type) + " " + " Job pressed (node=" + " " + str(_active_node_id) + " " + ")")
-	var api = ServiceLocator.get_management_service()
-	if api:
-		var ok: bool = api.post_manual_job(_active_node_id, job_type, slots)
-		EventBus.ui.debug("Post " + " " + str(job_type) + " " + " Job result: " + " " + str(ok))
-		_refresh_display_metrics()
-
-func _trend_arrow(trends: Dictionary, resource_name: String) -> String:
-	var delta: int = int(trends.get(resource_name, 0))
-	if delta > 0:
-		return "▲"
-	if delta < 0:
-		return "▼"
-	return "·"
-
-func _on_build_button_pressed() -> void:
+func _on_order_pressed() -> void:
 	if _active_node_id == -1:
 		EventBus.ui.message_logged.emit("Open a zone inspection first (press 1-9, then Enter).", "warn")
 		return
-	var api = ServiceLocator.get_management_service()
+	var api: Variant = ServiceLocator.get_management_service()
 	if not api:
 		return
 	var blueprint: BuildingData = _selected_blueprint()
@@ -307,30 +715,28 @@ func _on_build_button_pressed() -> void:
 		EventBus.ui.debug("Building order succeeded")
 		_refresh_display_metrics()
 
-## All three slice blueprints must be orderable (#68): the selection cycles
-## through the list and the Order button applies the selected one.
-func _selected_blueprint() -> BuildingData:
-	var path: String = BLUEPRINT_PATHS[_blueprint_index % BLUEPRINT_PATHS.size()]
-	if not ResourceLoader.exists(path):
-		return null
-	return load(path)
+func _on_establish_camp_pressed() -> void:
+	EventBus.ui.debug("Establish Camp pressed (node=" + " " + str(_active_node_id) + " " + ")")
+	var api: Variant = ServiceLocator.get_management_service()
+	if api:
+		api.establish_camp(_active_node_id)
+		_refresh_display_metrics()
 
-func _cycle_blueprint() -> void:
-	_blueprint_index = (_blueprint_index + 1) % BLUEPRINT_PATHS.size()
-	var blueprint: BuildingData = _selected_blueprint()
-	if blueprint:
-		EventBus.ui.debug("Blueprint selection cycled to " + blueprint.display_name)
-		_refresh_blueprint_selection()
+func _on_work_through_pressed() -> void:
+	var api: Variant = ServiceLocator.get_management_service()
+	if api and _active_node_id != -1:
+		var data: Dictionary = api.get_node_inspection_data(_active_node_id)
+		api.toggle_work_through_famine(_active_node_id, not bool(data.get("work_through_famine", false)))
+		_refresh_display_metrics()
 
-func _refresh_blueprint_selection() -> void:
-	var blueprint: BuildingData = _selected_blueprint()
-	if blueprint and blueprint_selection_label:
-		blueprint_selection_label.text = "🔨 Selected: %s (🪵 %d)" % [blueprint.display_name, int(blueprint.build_cost.get("Timber", 0))]
+func _on_details_pressed() -> void:
+	_details_open = not _details_open
+	_refresh_display_metrics()
 
 func _on_close_pressed() -> void:
 	EventBus.ui.zone_deselected.emit()
 
 ## Live-refresh while the panel is visible on each day tick
-func _on_day_ticked(day: int) -> void:
+func _on_day_ticked(_day: int) -> void:
 	if _active_node_id != -1 and visible:
 		_refresh_display_metrics()

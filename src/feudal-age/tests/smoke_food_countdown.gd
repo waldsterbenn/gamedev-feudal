@@ -1,7 +1,7 @@
 extends SceneTree
 ## Smoke: camp-start starvation leeway + food countdown bar.
 ## Verifies founding provisions on establish_camp, days-to-starvation in
-## ManagementAPI inspection data, and the FoodBar/FoodTitleLabel rendering.
+## ManagementAPI inspection data, and the FoodBar/FoodValueLabel rendering.
 ## Stage-machine over _process (await does not resume in --script mode).
 
 var _stage: int = 0
@@ -59,24 +59,29 @@ func _process(_delta: float) -> bool:
 			_stage = 3
 		3:
 			# Food countdown UI: open the inspection panel, check the bar and
-			# label. With 29 days > 15 bar max, the bar is full.
+			# labels. With 29 days > 15 bar max, the bar is full. The value lives
+			# in FoodValueLabel; FoodNoteLabel carries the "until starvation" line.
 			var menu_scene: PackedScene = load("res://scenes/ui/ZoneInspectionMenu.tscn")
 			_menu = menu_scene.instantiate()
 			root.add_child(_menu)
 			_menu.open_inspection_window(1)
 			var section: Control = _menu.get_node("%FoodSection")
 			var bar: ProgressBar = _menu.get_node("%FoodBar")
-			var title: Label = _menu.get_node("%FoodTitleLabel")
+			var value: Label = _menu.get_node("%FoodValueLabel")
+			var note: Label = _menu.get_node("%FoodNoteLabel")
 			if not section.visible:
 				_fail("food section hidden for an established camp")
 				return true
 			if bar.value != bar.max_value:
 				_fail("bar not full at 29 days (value=%f max=%f)" % [bar.value, bar.max_value])
 				return true
-			if not title.text.contains("29 days until starvation"):
-				_fail("food title wrong: '%s'" % title.text)
+			if not value.text.contains("29 days"):
+				_fail("food value wrong: '%s'" % value.text)
 				return true
-			print("SMOKE: food bar full at 29 days — '%s'" % title.text)
+			if not note.text.contains("until starvation"):
+				_fail("food note wrong: '%s'" % note.text)
+				return true
+			print("SMOKE: food bar full at 29 days — '%s %s'" % [value.text, note.text])
 			_stage = 4
 		4:
 			# Low food: 5 rations at net -2/day -> 2 days, bar reads 2/15.
@@ -85,7 +90,7 @@ func _process(_delta: float) -> bool:
 			_gc._on_simulation_tick_elapsed()
 			_menu.open_inspection_window(1)
 			var bar: ProgressBar = _menu.get_node("%FoodBar")
-			var title: Label = _menu.get_node("%FoodTitleLabel")
+			var value: Label = _menu.get_node("%FoodValueLabel")
 			if _zone.get_food_days_remaining() != 1:
 				# 5 - 2 eaten = 3 left, net -2/day -> 3/2 = 1 day
 				_fail("low-food runway: %d (expected 1 = 3 rations / 2 per day)" % _zone.get_food_days_remaining())
@@ -93,13 +98,13 @@ func _process(_delta: float) -> bool:
 			if bar.value != 1.0:
 				_fail("bar value at 1 day: %f (expected 1.0)" % bar.value)
 				return true
-			if not title.text.contains("1 day until starvation"):
-				_fail("food title at 1 day wrong: '%s'" % title.text)
+			if not value.text.contains("1 day"):
+				_fail("food value at 1 day wrong: '%s'" % value.text)
 				return true
-			if not title.has_theme_color_override("font_color"):
-				_fail("low-food warning not tinted (expected red font override)")
+			if not value.has_theme_color_override("font_color"):
+				_fail("low-food warning not tinted (expected colour override on the value)")
 				return true
-			print("SMOKE: low-food countdown — '%s', bar %f/%f" % [title.text, bar.value, bar.max_value])
+			print("SMOKE: low-food countdown — '%s', bar %f/%f" % [value.text, bar.value, bar.max_value])
 			_stage = 45
 		45:
 			# Stable supply: a producing forager keeps the pantry from
@@ -134,14 +139,18 @@ func _process(_delta: float) -> bool:
 				return true
 			_menu.open_inspection_window(1)
 			var bar: ProgressBar = _menu.get_node("%FoodBar")
-			var title: Label = _menu.get_node("%FoodTitleLabel")
+			var value: Label = _menu.get_node("%FoodValueLabel")
+			var famine_title: Label = _menu.get_node("%FamineTitle")
 			if bar.value != 0.0:
 				_fail("bar value during famine: %f (expected 0)" % bar.value)
 				return true
-			if not title.text.contains("FAMINE"):
-				_fail("food title during famine wrong: '%s'" % title.text)
+			if not value.text.contains("0 days"):
+				_fail("food value during famine wrong: '%s'" % value.text)
 				return true
-			print("SMOKE: famine latched — countdown 0, '%s'" % title.text)
+			if not famine_title.text.contains("FAMINE"):
+				_fail("famine banner title wrong: '%s'" % famine_title.text)
+				return true
+			print("SMOKE: famine latched — countdown 0, '%s'" % famine_title.text)
 			_stage = 6
 		6:
 			# Wilderness zone hides the food section (nobody eating yet).
