@@ -2,15 +2,22 @@ extends Node
 @export var zone_container_path: NodePath = NodePath("../ZoneContainer")
 var selected_index: int = -1
 var management_active: bool = false
+var _map_open: bool = false
 var _prev_key_states: Dictionary = {}
 
 func _ready() -> void:
 	EventBus.ui.management_mode_changed.connect(_on_mode_changed)
+	EventBus.ui.map_view_toggled.connect(_on_map_view_toggled)
 
 func _on_mode_changed(active: bool) -> void:
 	management_active = active
+	if not active:
+		_map_open = false
 	if active:
 		_refresh_zones()
+
+func _on_map_view_toggled(is_open: bool) -> void:
+	_map_open = is_open
 
 func _refresh_zones() -> void:
 	var zones := _get_zones()
@@ -23,6 +30,13 @@ func _process(_delta: float) -> void:
 		return
 	var bindings: KeyBindingSet = load("res://data/ui/keybindings.tres")
 	if bindings == null:
+		return
+	# M toggles the world map; while it is open the map owns the keys
+	if _is_key_just_pressed(bindings.get_key("map_view")):
+		_map_open = not _map_open
+		EventBus.ui.map_view_toggled.emit(_map_open)
+		return
+	if _map_open:
 		return
 	var zones := _get_zones()
 	# Number keys 1-9 select zone directly (no arrow/movement conflict)
@@ -47,7 +61,7 @@ func _process(_delta: float) -> void:
 	# F / Shift+F = forager ±1 on selected zone (camp only) — #73
 	if _is_key_just_pressed(bindings.get_key("post_forager")):
 		_adjust_job_on_selected(zones, "forager", 1 if not _shift_held() else -1)
-	# M / Shift+M = foreman ±1 on selected zone (camp only) — #85 (max 1)
+	# O / Shift+O = foreman ±1 on selected zone (camp only) — #85 (max 1)
 	if _is_key_just_pressed(bindings.get_key("post_foreman")):
 		_adjust_job_on_selected(zones, "foreman", 1 if not _shift_held() else -1)
 	# I / Shift+I = iron miner ±1 on selected zone (camp only)
