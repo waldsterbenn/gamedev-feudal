@@ -6,7 +6,8 @@
 - `ZoneAnchor3D.BUILDING_RING_RADIUS = 14.0` m, `BUILDING_SLOTS = 8` — buildings
   sit on this ring; biome props start at 17 m.
 - Zones must be at least `2 * ZONE_RADIUS` apart; `tests/smoke_zone_biomes.gd`
-  asserts this. `WorldInitializer.gd` holds the current 5-zone layout.
+  and `tests/smoke_zone_layout.gd` assert this. Zone positions are generated
+  procedurally at boot — see `docs/tech/zone-generation.md`.
 
 ## Biomes
 - Ids and scatter entries live in `scripts/world/BiomeLibrary.gd` (`BIOMES`):
