@@ -10,7 +10,7 @@ func _ready() -> void:
 		{
 			"id": 1,
 			"name": "Ironwood Hollow",
-			"pos": Vector3(12.0, 79.129, 12.0),
+			"pos": Vector3(10.0, 78.0, 10.0),
 			"fertilities": {"Timber": 0.8, "Cereals": 0.3, "Berries": 0.5, "Mushrooms": 0.4},
 			"initial_stockpile": {"Timber": 30, "Berries": 10, "Mushrooms": 10},
 			"initial_populants": [
@@ -21,7 +21,7 @@ func _ready() -> void:
 		{
 			"id": 2,
 			"name": "Millstone Ridge",
-			"pos": Vector3(40.0, 78.5, 20.0),
+			"pos": Vector3(70.0, 78.0, 20.0),
 			"fertilities": {"Timber": 0.6, "Cereals": 0.6, "Berries": 0.3, "Mushrooms": 0.2},
 			"initial_populants": [
 				{"offset": Vector3(0.0, 0.0, 2.0), "qualification": "forager"}
@@ -30,7 +30,7 @@ func _ready() -> void:
 		{
 			"id": 3,
 			"name": "Ashfen Crossing",
-			"pos": Vector3(00.0, 78.0, 45.0),
+			"pos": Vector3(0.0, 78.0, 60.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
@@ -40,7 +40,7 @@ func _ready() -> void:
 		{
 			"id": 4,
 			"name": "Hadsten",
-			"pos": Vector3(40.0, 78.0, 70.0),
+			"pos": Vector3(65.0, 78.0, 85.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
@@ -50,7 +50,7 @@ func _ready() -> void:
 		{
 			"id": 5,
 			"name": "Tranbjerg",
-			"pos": Vector3(80.0, 78.0, 30.0),
+			"pos": Vector3(120.0, 78.0, 45.0),
 			"fertilities": {"Timber": 0.5, "Cereals": 0.4, "Berries": 0.6, "Mushrooms": 0.6},
 			"initial_populants": [
 				{"offset": Vector3(-1.0, 0.0, -1.5), "qualification": "forager"},
@@ -77,7 +77,8 @@ func _ready() -> void:
 		# 3. Spawn NPCs via NPCCoordinator and link to Management Module
 		if data.has("initial_populants"):
 			for pop_data in data["initial_populants"]:
-				var spawn_pos: Vector3 = zone_pos + pop_data["offset"]
+				# Anchor is snapped to terrain height; data "pos" y is only a placeholder.
+				var spawn_pos: Vector3 = anchor.global_position + pop_data["offset"]
 				var spawn_transform := Transform3D(Basis.IDENTITY, spawn_pos)
 				
 				# Coordinator instantiates physical Godot NPC scene and syncs IDs
