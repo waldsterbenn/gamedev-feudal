@@ -5,7 +5,9 @@ const HIERARCHY: Array[String] = [
 	"sustenance",   # High Priority: Gathering food so the camp doesn't starve
 	"builder",      # Mid Priority: Construction of ordered blueprints
 	"woodcutter",   # Lower Priority: Raw extraction
-	"forager"       # Production
+	"iron_miner",   # Lower Priority: Raw extraction (Iron Ore)
+	"forager",      # Production
+	"make_tool"     # Production (Smithy: Iron Ore -> Tools)
 ]
 
 static func get_priority_weight(job_type: String) -> int:

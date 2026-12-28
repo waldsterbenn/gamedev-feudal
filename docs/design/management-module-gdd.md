@@ -118,7 +118,9 @@ Job slots are generated via three distinct sources:
 | Job | Primary Yield | Environmental Modifier |
 | :--- | :--- | :--- |
 | **Forager** | Berries, Mushrooms | Mushroom production drops heavily if the surrounding `canopy_density` falls, reflecting a loss of shaded, damp soil. |
+| **Iron Miner** | Iron Ore | Hosted by the same Forager Hut posts as the Forager; yield scales with the node's `Iron Ore` fertility. |
 | **Woodcutter** | Timber | Directly degrades the node's `canopy_density` with every unit gathered, leading to structural deforestation and diminishing yield returns over time. |
+| **Make Tool** | Tools (consumes Iron Ore) | Smithy job (2 posts): slow craft — 8 worker-days + 2 Iron Ore → 1 Tool. Tools are stored and capped at 40. |
 
 ### 6.2 Localized Inventory & Logistics
 Phase One utilizes a **Localized Inventory Model**. Each territory node tracks and holds its own physical commodities. Production happens locally, and consumption pulls locally.
@@ -138,7 +140,7 @@ Phase One utilizes a **Localized Inventory Model**. Each territory node tracks a
 
 *   **Job caps come from buildings.** A zone's assignable count per category is capped by its completed buildings (`max_jobs` per blueprint): Lumber Camp → woodcutters, Forager Hut → foragers, Foreman's Tent → 1 foreman. Tent → housing for 4 residents each.
 *   **Tent auto-fill:** establishing a camp auto-queues the first Tent; each **completed** tent spawns new peasants up to housing capacity (first tent 2→4, +4 each) via the real `building_completed` signal.
-*   **Stockpile caps stack per resource** from completed buildings (Lumber Camp 100 Timber, Forager Hut 50 Berries / 50 Mushrooms). Production clamps at the per-resource cap.
+*   **Stockpile caps stack per resource** from completed buildings (Lumber Camp 100 Timber, Forager Hut 50 Berries / 50 Mushrooms / 60 Iron Ore, Smithy 40 Tools). Production clamps at the per-resource cap.
 *   **Storage audit (fixed in PR #93):** effective capacity = `max(200, stacked caps + 40 headroom)`. Overflow is discarded **round-robin across resources** and surfaced via a `storage_discarded` signal → ManagementAPI toast (`📦 Storage full …`). The 40-item headroom absorbs famine-scavenge overflow, which deliberately bypasses per-resource caps (see 7.2). Historical bug: the audit used a fixed total of 200 and silently discarded stock whenever stacked caps exceeded it (the "phantom Timber drain" — 59 silent discards in a live session).
 
 ### 7.2 Famine: Sticky Latch + Ration-Debt Ledger (#88 → PR #92 → PR #93)
@@ -174,7 +176,17 @@ Famine is not a status you escape — it is a **debt you grind out of**.
 | `G` / `Shift+G` | Woodcutter target +1 / −1 |
 | `F` / `Shift+F` | Forager target +1 / −1 |
 | `M` / `Shift+M` | Foreman target +1 / −1 |
+| `I` / `Shift+I` | Iron Miner target +1 / −1 (Forager Hut) |
+| `J` / `Shift+J` | Make Tool target +1 / −1 (Smithy) |
 | `T` | Toggle work-through starvation (selected zone) |
 | `Esc` | Close inspection |
 
 All management keys are **refused during famine** except `B`/`C` (building orders) and `T` (the escape valve).
+
+### 7.5 Iron Ore → Tools Production Chain
+
+*   **Iron Ore** is a raw resource extracted by the new **Iron Miner** job. The Forager Hut blueprint enables both jobs (`job_type = "forager"`, `extra_job_types = ["iron_miner"]`); its `max_jobs = 2` posts are shared between Forager and Iron Miner. Yield = `iron_miners × 3 × Iron Ore fertility × foreman_mult`, clamped at Forager Hut's 60 Iron Ore storage cap.
+*   **Smithy** (`smithy.tres` / `scenes/world/buildings/smithy.tscn`): build cost 60 Timber, 120 work, `max_jobs = 2`, `job_type = "make_tool"`, adds 40 Tools storage cap.
+*   **Make Tool:** deliberately slow input-consuming craft. Each assigned smith adds `1.0` to the zone's `craft_progress` per day (+ foreman Organization bonus); every `8.0` worker-days consume **2 Iron Ore** and produce **1 Tool** (1 smith ≈ 8 days/tool, 2 smiths ≈ 4 days/tool). Progress parks at the ready threshold when ore or Tool storage is exhausted and resets when unmanned.
+*   **Fertilities:** each zone has an `Iron Ore` fertility (WorldInitializer: forest 0.35, meadow 0.20, fen 0.15, mixed 0.20–0.30).
+*   **UI:** stock grid shows Iron Ore and Tools with trend arrows; inspection rows/buttons for Iron Miner and Make Tool appear once their building is completed. Keys `I` / `J` mirror `F` / `G` / `M`.

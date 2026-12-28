@@ -1,271 +1,2039 @@
-[gd_scene load_steps=4 format=3 uid="uid://zone_inspection_menu"]
+[gd_scene load_steps=65 format=3 uid="uid://zone_inspection_menu"]
 
 [ext_resource type="Script" path="res://scripts/ui/zone_inspection_menu.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bh8l7gr0qor07" path="res://assets/ui/icons/icon_timber.svg" id="tex_timber"]
+[ext_resource type="Texture2D" uid="uid://dtf3c684wwoeo" path="res://assets/ui/icons/icon_berries.svg" id="tex_berries"]
+[ext_resource type="Texture2D" uid="uid://qvmuglk63bjh" path="res://assets/ui/icons/icon_mushroom.svg" id="tex_mushroom"]
+[ext_resource type="Texture2D" uid="uid://62o84kffujxb" path="res://assets/ui/icons/icon_iron.svg" id="tex_iron"]
+[ext_resource type="Texture2D" uid="uid://dj4qlphre8kb6" path="res://assets/ui/icons/icon_tools.svg" id="tex_tools"]
+[ext_resource type="Texture2D" uid="uid://jpfpluisub7g" path="res://assets/ui/icons/icon_leaf.svg" id="tex_leaf"]
+[ext_resource type="Texture2D" uid="uid://dnn12wbheliuo" path="res://assets/ui/icons/icon_worker.svg" id="tex_worker"]
+[ext_resource type="Texture2D" uid="uid://cusw7yaa0pktq" path="res://assets/ui/icons/icon_badge.svg" id="tex_badge"]
+[ext_resource type="Texture2D" uid="uid://c2vkl2buwq5do" path="res://assets/ui/icons/icon_tent.svg" id="tex_tent"]
+[ext_resource type="Texture2D" uid="uid://d0atjwgg6rkig" path="res://assets/ui/icons/icon_tree.svg" id="tex_tree"]
+[ext_resource type="Texture2D" uid="uid://5dtncdo7jt56" path="res://assets/ui/icons/icon_banner.svg" id="tex_banner"]
+[ext_resource type="Texture2D" uid="uid://ddrgec45j0vsp" path="res://assets/ui/icons/icon_x.svg" id="tex_x"]
+[ext_resource type="Texture2D" uid="uid://bp1148ne6ipvj" path="res://assets/ui/icons/icon_bowl.svg" id="tex_bowl"]
+[ext_resource type="Texture2D" uid="uid://bc8i0pggkqtk2" path="res://assets/ui/icons/icon_alert.svg" id="tex_alert"]
+[ext_resource type="Texture2D" uid="uid://b48lfqbch8178" path="res://assets/ui/icons/icon_check.svg" id="tex_check"]
+[ext_resource type="Texture2D" uid="uid://d13upclr6sjx8" path="res://assets/ui/icons/icon_plus.svg" id="tex_plus"]
+[ext_resource type="Texture2D" uid="uid://ced007a2cp0pf" path="res://assets/ui/icons/icon_minus.svg" id="tex_minus"]
+[ext_resource type="Texture2D" uid="uid://baywntkgr2keb" path="res://assets/ui/icons/icon_chevron.svg" id="tex_chevron"]
+[ext_resource type="Texture2D" uid="uid://bwgrjuxh85376" path="res://assets/ui/icons/icon_hammer.svg" id="tex_hammer"]
 
-[sub_resource type="StyleBoxFlat" id="SB_famine"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.14, 0.07, 0.05, 0.94)
+[sub_resource type="SystemFont" id="SF_serif"]
+font_names = PackedStringArray("Iowan Old Style", "Palatino Linotype", "Palatino", "Book Antiqua", "Georgia", "DejaVu Serif", "Liberation Serif", "serif")
+font_weight = 600
+
+[sub_resource type="SystemFont" id="SF_bold"]
+font_names = PackedStringArray("sans-serif")
+font_weight = 700
+
+[sub_resource type="StyleBoxFlat" id="SB_panel"]
+bg_color = Color(0.106, 0.082, 0.055, 0.975)
+border_color = Color(0.302, 0.235, 0.145, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.000, 0.000, 0.000, 0.450)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="SB_row"]
+bg_color = Color(0.118, 0.090, 0.063, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_row_auto"]
+bg_color = Color(0.098, 0.075, 0.051, 1.000)
+border_color = Color(0.180, 0.141, 0.094, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 8
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_chip"]
+bg_color = Color(0.118, 0.090, 0.063, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 5
+content_margin_top = 4
+content_margin_right = 7
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_tile"]
+bg_color = Color(0.165, 0.129, 0.090, 1.000)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.2, 0.12, 1)
+content_margin_left = 5
+content_margin_top = 5
+content_margin_right = 5
+content_margin_bottom = 5
 
-[sub_resource type="SystemFont" id="SF_bold"]
-weight = 700
+[sub_resource type="StyleBoxFlat" id="SB_stepper"]
+bg_color = Color(0.078, 0.059, 0.039, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 1
+content_margin_top = 1
+content_margin_right = 1
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="SB_cost"]
+bg_color = Color(0.141, 0.110, 0.075, 1.000)
+border_color = Color(0.353, 0.275, 0.157, 0.450)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 6
+content_margin_top = 2
+content_margin_right = 6
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_famine"]
+bg_color = Color(0.243, 0.102, 0.071, 1.000)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 10
+content_margin_top = 8
+content_margin_right = 10
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxFlat" id="SB_badge"]
+bg_color = Color(0.788, 0.635, 0.353, 0.080)
+border_color = Color(0.341, 0.271, 0.169, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 99
+corner_radius_top_right = 99
+corner_radius_bottom_right = 99
+corner_radius_bottom_left = 99
+content_margin_left = 6
+content_margin_top = 2
+content_margin_right = 6
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_badge_red"]
+bg_color = Color(0.886, 0.408, 0.290, 0.120)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 99
+corner_radius_top_right = 99
+corner_radius_bottom_right = 99
+corner_radius_bottom_left = 99
+content_margin_left = 6
+content_margin_top = 2
+content_margin_right = 6
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_badge_dim"]
+bg_color = Color(0.000, 0.000, 0.000, 0.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 99
+corner_radius_top_right = 99
+corner_radius_bottom_right = 99
+corner_radius_bottom_left = 99
+content_margin_left = 6
+content_margin_top = 2
+content_margin_right = 6
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_bg"]
+bg_color = Color(0.173, 0.137, 0.094, 1.000)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_gold"]
+bg_color = Color(0.788, 0.635, 0.353, 1.000)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_red"]
+bg_color = Color(0.886, 0.408, 0.290, 1.000)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_red_bg"]
+bg_color = Color(0.263, 0.102, 0.071, 1.000)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_primary"]
+bg_color = Color(0.788, 0.635, 0.353, 1.000)
+border_color = Color(0.631, 0.498, 0.267, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_hover"]
+bg_color = Color(0.851, 0.710, 0.427, 1.000)
+border_color = Color(0.631, 0.498, 0.267, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_disabled"]
+bg_color = Color(0.165, 0.133, 0.094, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_btn"]
+bg_color = Color(0.149, 0.118, 0.082, 1.000)
+border_color = Color(0.341, 0.271, 0.169, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_btn_hover"]
+bg_color = Color(0.208, 0.165, 0.110, 1.000)
+border_color = Color(0.478, 0.373, 0.220, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_btn_disabled"]
+bg_color = Color(0.118, 0.098, 0.070, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt"]
+bg_color = Color(0.290, 0.118, 0.082, 1.000)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 9
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_hover"]
+bg_color = Color(0.353, 0.141, 0.098, 1.000)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 9
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_on"]
+bg_color = Color(0.420, 0.353, 0.133, 1.000)
+border_color = Color(0.788, 0.635, 0.353, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 9
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_on_hover"]
+bg_color = Color(0.478, 0.404, 0.157, 1.000)
+border_color = Color(0.788, 0.635, 0.353, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 9
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_ghost"]
+bg_color = Color(0.000, 0.000, 0.000, 0.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 6
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_ghost_hover"]
+bg_color = Color(0.165, 0.129, 0.090, 1.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 6
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_ic"]
+bg_color = Color(0.788, 0.635, 0.353, 1.000)
+border_color = Color(0.631, 0.498, 0.267, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 30
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_hover_ic"]
+bg_color = Color(0.851, 0.710, 0.427, 1.000)
+border_color = Color(0.631, 0.498, 0.267, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 30
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_disabled_ic"]
+bg_color = Color(0.165, 0.133, 0.094, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 30
+content_margin_top = 7
+content_margin_right = 10
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_ic"]
+bg_color = Color(0.290, 0.118, 0.082, 1.000)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 28
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_hover_ic"]
+bg_color = Color(0.353, 0.141, 0.098, 1.000)
+border_color = Color(0.486, 0.204, 0.137, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 28
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_on_ic"]
+bg_color = Color(0.420, 0.353, 0.133, 1.000)
+border_color = Color(0.788, 0.635, 0.353, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 28
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_wt_on_hover_ic"]
+bg_color = Color(0.478, 0.404, 0.157, 1.000)
+border_color = Color(0.788, 0.635, 0.353, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 28
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_ghost_r"]
+bg_color = Color(0.000, 0.000, 0.000, 0.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 22
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_ghost_hover_r"]
+bg_color = Color(0.165, 0.129, 0.090, 1.000)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 6
+content_margin_top = 4
+content_margin_right = 22
+content_margin_bottom = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_transparent"]
+bg_color = Color(0.000, 0.000, 0.000, 0.000)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_hover_overlay"]
+bg_color = Color(0.208, 0.165, 0.110, 0.450)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_bp_normal"]
+bg_color = Color(0.118, 0.090, 0.063, 1.000)
+border_color = Color(0.227, 0.180, 0.118, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 6
+content_margin_top = 5
+content_margin_right = 8
+content_margin_bottom = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_bp_hover"]
+bg_color = Color(0.141, 0.110, 0.075, 1.000)
+border_color = Color(0.420, 0.337, 0.204, 1.000)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 6
+content_margin_top = 5
+content_margin_right = 8
+content_margin_bottom = 5
+
+[sub_resource type="StyleBoxFlat" id="SB_bp_selected"]
+bg_color = Color(0.165, 0.129, 0.090, 1.000)
+border_color = Color(0.788, 0.635, 0.353, 1.000)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 6
+content_margin_top = 5
+content_margin_right = 8
+content_margin_bottom = 5
+
+[sub_resource type="StyleBoxLine" id="SB_sep"]
+color = Color(0.227, 0.180, 0.118, 1.000)
+thickness = 1
 
 [node name="ZoneInspectionMenu" type="PanelContainer"]
-anchors_preset = 0
-offset_right = 320.0
-offset_bottom = 420.0
-grow_horizontal = 1
-grow_vertical = 1
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 392.0
+offset_bottom = -20.0
+grow_vertical = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("SB_panel")
 script = ExtResource("1_script")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/separation = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="Head" type="MarginContainer" parent="Layout"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_top = 11
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 9
 
-[node name="NodeNameLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="HeadBox" type="VBoxContainer" parent="Layout/Head"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HeadTop" type="HBoxContainer" parent="Layout/Head/HeadBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TierBadge" type="PanelContainer" parent="Layout/Head/HeadBox/HeadTop"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("SB_badge")
+
+[node name="TierLabel" type="Label" parent="Layout/Head/HeadBox/HeadTop/TierBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "WORK CAMP"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+
+[node name="FamineBadge" type="PanelContainer" parent="Layout/Head/HeadBox/HeadTop"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("SB_badge_red")
+visible = false
+
+[node name="FamineBadgeLabel" type="Label" parent="Layout/Head/HeadBox/HeadTop/FamineBadge"]
+layout_mode = 2
+text = "Famine"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1.000, 0.541, 0.416, 1.000)
+
+[node name="ZoneIdLabel" type="Label" parent="Layout/Head/HeadBox/HeadTop"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Zone 1"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Layout/Head/HeadBox/HeadTop"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(26, 26)
+focus_mode = 0
+flat = true
+tooltip_text = "Close (Esc)"
+theme_override_styles/normal = SubResource("SB_transparent")
+theme_override_styles/hover = SubResource("SB_ghost_hover")
+theme_override_styles/pressed = SubResource("SB_ghost_hover")
+theme_override_styles/disabled = SubResource("SB_transparent")
+theme_override_styles/focus = SubResource("SB_transparent")
+
+[node name="Icon" type="TextureRect" parent="Layout/Head/HeadBox/HeadTop/CloseButton"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -6.5
+offset_top = -6.5
+offset_right = 6.5
+offset_bottom = 6.5
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_x")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="NodeNameLabel" type="Label" parent="Layout/Head/HeadBox"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Zone Name"
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = SubResource("SF_serif")
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.949, 0.902, 0.812, 1.000)
 
-[node name="TierLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="MetaRow" type="HBoxContainer" parent="Layout/Head/HeadBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="MetaIcon" type="TextureRect" parent="Layout/Head/HeadBox/MetaRow"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+texture = ExtResource("tex_tree")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="MetaLabel" type="Label" parent="Layout/Head/HeadBox/MetaRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Wilderness"
-theme_override_colors/font_color = Color(0.8, 0.7, 0.4, 1)
+text = "Canopy 0% · Timber fertility 0.00"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
 
-[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer"]
+[node name="HeadSep" type="HSeparator" parent="Layout"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+theme_override_styles/separator = SubResource("SB_sep")
 
-[node name="CanopySection" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="CanopyTitleLabel" type="Label" parent="MarginContainer/VBoxContainer/CanopySection"]
-layout_mode = 2
-text = "Canopy Density"
-theme_override_font_sizes/font_size = 12
-
-[node name="CanopyBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/CanopySection"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-max_value = 100.0
-value = 80.0
-
-[node name="OrgSection" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="OrgTitleLabel" type="Label" parent="MarginContainer/VBoxContainer/OrgSection"]
-layout_mode = 2
-text = "Organization"
-theme_override_font_sizes/font_size = 12
-
-[node name="OrgBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/OrgSection"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-max_value = 100.0
-value = 0.0
-
-[node name="FoodSection" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="FoodTitleLabel" type="Label" parent="MarginContainer/VBoxContainer/FoodSection"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🍽 Food reserves: — days until starvation"
-theme_override_font_sizes/font_size = 12
-
-[node name="FoodBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/FoodSection"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-max_value = 15.0
-value = 0.0
-show_percentage = false
-
-[node name="HSeparator2" type="HSeparator" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="StocksLabel" type="Label" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-text = "Stockpile"
-theme_override_font_sizes/font_size = 13
-
-[node name="StocksGrid" type="GridContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-columns = 3
-theme_override_constants/h_separation = 20
-
-[node name="TimberValueLabel" type="Label" parent="MarginContainer/VBoxContainer/StocksGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🪵 0"
-
-[node name="BerriesValueLabel" type="Label" parent="MarginContainer/VBoxContainer/StocksGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🫐 0"
-
-[node name="MushroomsValueLabel" type="Label" parent="MarginContainer/VBoxContainer/StocksGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🍄 0"
-
-[node name="HSeparator3" type="HSeparator" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="EstablishCampButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "⛺ Establish Work Camp"
-
-[node name="BuildButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🔨 Order Construction"
-
-[node name="CycleBlueprintButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🔁 Cycle Blueprint"
-
-[node name="BlueprintSelectionLabel" type="Label" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🔨 Selected: Tent (🪵 25)"
-
-[node name="PostForagerButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🌿 Post 2 Forager Jobs"
-
-[node name="PostWoodcutterButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🪵 Post Woodcutter Job"
-
-[node name="PostForemanButton" type="Button" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "🎖 Post Foreman Job"
-
-[node name="HSeparator4" type="HSeparator" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="WorkersHeader" type="Label" parent="MarginContainer/VBoxContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "👷 Peasants: 0"
-
-[node name="WoodcutterRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="WoodcutterLabel" type="Label" parent="MarginContainer/VBoxContainer/WoodcutterRow"]
+[node name="BodyScroll" type="ScrollContainer" parent="Layout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🪵 Woodcutter 0 assigned / 0 wanted"
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="ForagerRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="ForagerLabel" type="Label" parent="MarginContainer/VBoxContainer/ForagerRow"]
-unique_name_in_owner = true
+[node name="BodyMargin" type="MarginContainer" parent="Layout/BodyScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "🌿 Forager 0 assigned / 0 wanted"
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 12
 
-[node name="OffLandRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="Body" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="WildSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
 visible = false
-layout_mode = 2
 
-[node name="OffLandLabel" type="Label" parent="MarginContainer/VBoxContainer/OffLandRow"]
-unique_name_in_owner = true
+[node name="WildTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/WildSection"]
 layout_mode = 2
-size_flags_horizontal = 3
-text = "🌾 Living off the land 0/0"
+text = "SURVEY"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
 
-[node name="BuilderRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="WildIntro" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/WildSection"]
 layout_mode = 2
+text = "Unsettled wilderness. Plant a work camp to begin extraction — a camp starts with nothing: no stores, no workers, no job slots."
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+autowrap_mode = 3
 
-[node name="BuilderLabel" type="Label" parent="MarginContainer/VBoxContainer/BuilderRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "🔨 Builders 0 (free workers, auto)"
-
-[node name="ForemanRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="ForemanLabel" type="Label" parent="MarginContainer/VBoxContainer/ForemanRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "🎖 Foreman 0 assigned / 0 wanted"
-
-[node name="FaminePanel" type="PanelContainer" parent="MarginContainer/VBoxContainer"]
+[node name="FaminePanel" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("SB_famine")
+visible = false
 
-[node name="FamineBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/FaminePanel"]
+[node name="FamineBox" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel"]
 layout_mode = 2
+theme_override_constants/separation = 5
 
-[node name="StarvingLabel" type="Label" parent="MarginContainer/VBoxContainer/FaminePanel/FamineBox"]
+[node name="FamineHead" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FamineIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineHead"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_alert")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1.000, 0.541, 0.416, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="FamineTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineHead"]
 unique_name_in_owner = true
 layout_mode = 2
+text = "FAMINE"
 theme_override_fonts/font = SubResource("SF_bold")
-theme_override_font_sizes/font_size = 17
-text = ""
-
-[node name="FamineExplainLabel" type="Label" parent="MarginContainer/VBoxContainer/FaminePanel/FamineBox"]
-unique_name_in_owner = true
-layout_mode = 2
 theme_override_font_sizes/font_size = 13
-autowrap_mode = 2
+theme_override_colors/font_color = Color(1.000, 0.690, 0.604, 1.000)
+
+[node name="StarvingLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineHead"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = ""
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1.000, 0.690, 0.604, 1.000)
 
-[node name="WorkThroughButton" type="Button" parent="MarginContainer/VBoxContainer/FaminePanel/FamineBox"]
+[node name="FamineSubLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "⛏ Work through starvation: OFF"
-
-[node name="WorkThroughDescLabel" type="Label" parent="MarginContainer/VBoxContainer/FaminePanel/FamineBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-autowrap_mode = 2
 text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.843, 0.643, 0.569, 1.000)
+autowrap_mode = 3
 
-[node name="HSeparator5" type="HSeparator" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="BuildingsListLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="FamineBarRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "🔨 No buildings yet"
+theme_override_constants/separation = 8
+visible = false
 
-[node name="CloseButton" type="Button" parent="MarginContainer/VBoxContainer"]
+[node name="FamineBarCap" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineBarRow"]
+layout_mode = 2
+text = "Ration debt repaid"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.788, 0.596, 0.525, 1.000)
+
+[node name="FamineBar" type="ProgressBar" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineBarRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_red_bg")
+theme_override_styles/fill = SubResource("SB_bar_red")
+
+[node name="FamineBarLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/FamineBarRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "✕ Close"
+custom_minimum_size = Vector2(86, 0)
+text = ""
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.788, 0.596, 0.525, 1.000)
+horizontal_alignment = 2
+
+[node name="FamineExplainLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.827, 0.702, 0.643, 1.000)
+autowrap_mode = 3
+visible = false
+
+[node name="DetailsButton" type="Button" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+text = "What is happening?"
+theme_override_styles/normal = SubResource("SB_ghost_r")
+theme_override_styles/hover = SubResource("SB_ghost_hover_r")
+theme_override_styles/pressed = SubResource("SB_ghost_hover_r")
+theme_override_styles/disabled = SubResource("SB_transparent")
+theme_override_styles/focus = SubResource("SB_transparent")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1.000, 0.690, 0.604, 1.000)
+theme_override_colors/font_focus_color = Color(1.000, 0.690, 0.604, 1.000)
+theme_override_colors/font_hover_color = Color(1.000, 0.690, 0.604, 1.000)
+theme_override_colors/font_pressed_color = Color(1.000, 0.690, 0.604, 1.000)
+
+[node name="Icon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/FaminePanel/FamineBox/DetailsButton"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -5.5
+offset_right = -7.0
+offset_bottom = 5.5
+grow_horizontal = 0
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_chevron")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1.000, 0.690, 0.604, 1.000)
+
+[node name="LandSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LandTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "LAND"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="CanopyRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="CanopyLab" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/CanopyRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = 5
+
+[node name="CanopyIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/CanopyRow/CanopyLab"]
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+texture = ExtResource("tex_tree")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="CanopyTitleLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/CanopyRow/CanopyLab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Canopy density"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="CanopyBar" type="ProgressBar" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/CanopyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_bg")
+theme_override_styles/fill = SubResource("SB_bar_gold")
+
+[node name="CanopyValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/CanopyRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
+text = "0%"
+theme_override_fonts/font = SubResource("SF_serif")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+horizontal_alignment = 2
+
+[node name="OrgRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="OrgLab" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/OrgRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = 5
+
+[node name="OrgIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/OrgRow/OrgLab"]
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+texture = ExtResource("tex_banner")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="OrgTitleLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/OrgRow/OrgLab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Organization"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="OrgBar" type="ProgressBar" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/OrgRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_bg")
+theme_override_styles/fill = SubResource("SB_bar_gold")
+
+[node name="OrgValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/OrgRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
+text = "0/100"
+theme_override_fonts/font = SubResource("SF_serif")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+horizontal_alignment = 2
+
+[node name="OrgNoteLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="FoodSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="FoodRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="FoodLab" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection/FoodRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = 5
+
+[node name="FoodIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection/FoodRow/FoodLab"]
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+texture = ExtResource("tex_bowl")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="FoodTitleLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection/FoodRow/FoodLab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Food reserves"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="FoodBar" type="ProgressBar" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection/FoodRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 15.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_bg")
+theme_override_styles/fill = SubResource("SB_bar_gold")
+
+[node name="FoodValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection/FoodRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
+text = "0 days"
+theme_override_fonts/font = SubResource("SF_serif")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+horizontal_alignment = 2
+
+[node name="FoodNoteLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/FoodSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+autowrap_mode = 3
+
+[node name="TimberFertRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+visible = false
+
+[node name="TFLab" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/TimberFertRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_constants/separation = 5
+
+[node name="TFIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/TimberFertRow/TFLab"]
+custom_minimum_size = Vector2(13, 13)
+layout_mode = 2
+texture = ExtResource("tex_timber")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="TFTitleLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/TimberFertRow/TFLab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Timber fertility"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="TFBar" type="ProgressBar" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/TimberFertRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_bg")
+theme_override_styles/fill = SubResource("SB_bar_gold")
+
+[node name="TFValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection/TimberFertRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
+text = "0.00"
+theme_override_fonts/font = SubResource("SF_serif")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+horizontal_alignment = 2
+
+[node name="WildNote" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/LandSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clearing land lowers canopy: more fields, fewer mushrooms. Choose how much forest the camp consumes."
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+autowrap_mode = 3
+visible = false
+
+[node name="StoresSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="StoresTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection"]
+layout_mode = 2
+text = "STOCKPILE"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="StoresGrid" type="GridContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 5
+
+[node name="StockTimber" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_chip")
+
+[node name="StockTimberBox" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StockTimberTile" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber/StockTimberBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="StockTimberIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber/StockTimberBox/StockTimberTile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_timber")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StockTimberName" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber/StockTimberBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Timber"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+vertical_alignment = 1
+
+[node name="TimberValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber/StockTimberBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+horizontal_alignment = 2
+
+[node name="TimberTrendLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTimber/StockTimberBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+text = "0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2
+
+[node name="StockBerries" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_chip")
+
+[node name="StockBerriesBox" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StockBerriesTile" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries/StockBerriesBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="StockBerriesIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries/StockBerriesBox/StockBerriesTile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_berries")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StockBerriesName" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries/StockBerriesBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Berries"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+vertical_alignment = 1
+
+[node name="BerriesValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries/StockBerriesBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+horizontal_alignment = 2
+
+[node name="BerriesTrendLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockBerries/StockBerriesBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+text = "0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2
+
+[node name="StockMushroom" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_chip")
+
+[node name="StockMushroomBox" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StockMushroomTile" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom/StockMushroomBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="StockMushroomIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom/StockMushroomBox/StockMushroomTile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_mushroom")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StockMushroomName" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom/StockMushroomBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mushrooms"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+vertical_alignment = 1
+
+[node name="MushroomsValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom/StockMushroomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+horizontal_alignment = 2
+
+[node name="MushroomsTrendLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockMushroom/StockMushroomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+text = "0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2
+
+[node name="StockIron" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_chip")
+
+[node name="StockIronBox" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StockIronTile" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron/StockIronBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="StockIronIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron/StockIronBox/StockIronTile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_iron")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StockIronName" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron/StockIronBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Iron Ore"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+vertical_alignment = 1
+
+[node name="IronOreValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron/StockIronBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+horizontal_alignment = 2
+
+[node name="IronOreTrendLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockIron/StockIronBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+text = "0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2
+
+[node name="StockTools" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_chip")
+
+[node name="StockToolsBox" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StockToolsTile" type="PanelContainer" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools/StockToolsBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="StockToolsIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools/StockToolsBox/StockToolsTile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_tools")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StockToolsName" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools/StockToolsBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Tools"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+vertical_alignment = 1
+
+[node name="ToolsValueLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools/StockToolsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+horizontal_alignment = 2
+
+[node name="ToolsTrendLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/StoresSection/StoresGrid/StockTools/StockToolsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 0)
+text = "0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2
+
+[node name="WorkforceSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="WorkforceTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/WorkforceSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "WORKFORCE"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="JobsList" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/WorkforceSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WorkforceNoteLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/WorkforceSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+autowrap_mode = 3
+
+[node name="ConstructionSection" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ConstructionTitle" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+layout_mode = 2
+text = "CONSTRUCTION"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="BlueprintsList" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="IPHeader" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "UNDER CONSTRUCTION"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+visible = false
+
+[node name="InProgressList" type="VBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StandingRow" type="HBoxContainer" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+visible = false
+
+[node name="StandingIcon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection/StandingRow"]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+texture = ExtResource("tex_check")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.604, 0.718, 0.447, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="StandingLabel" type="Label" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection/StandingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+autowrap_mode = 3
+
+[node name="InlineOrderButton" type="Button" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_primary_ic")
+theme_override_styles/hover = SubResource("SB_primary_hover_ic")
+theme_override_styles/pressed = SubResource("SB_primary_hover_ic")
+theme_override_styles/disabled = SubResource("SB_primary_disabled_ic")
+theme_override_styles/focus = SubResource("SB_transparent")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_focus_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_hover_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_pressed_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_disabled_color = Color(0.431, 0.376, 0.286, 1.000)
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Layout/BodyScroll/BodyMargin/Body/ConstructionSection/InlineOrderButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -6.5
+offset_right = 23.0
+offset_bottom = 6.5
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_hammer")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.110, 0.078, 0.035, 1.000)
+
+[node name="FootSep" type="HSeparator" parent="Layout"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 1)
+theme_override_styles/separator = SubResource("SB_sep")
+
+[node name="Foot" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="FootBox" type="HBoxContainer" parent="Layout/Foot"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PeasantsBox" type="HBoxContainer" parent="Layout/Foot/FootBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="PeasantsIcon" type="TextureRect" parent="Layout/Foot/FootBox/PeasantsBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_worker")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.541, 0.435, 0.239, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="PeasantsLabel" type="Label" parent="Layout/Foot/FootBox/PeasantsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 peasants"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="FreeLabel" type="Label" parent="Layout/Foot/FootBox/PeasantsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "· 0 free"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.604, 0.718, 0.447, 1.000)
+
+[node name="WorkThroughButton" type="Button" parent="Layout/Foot/FootBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_wt_ic")
+theme_override_styles/hover = SubResource("SB_wt_hover_ic")
+theme_override_styles/pressed = SubResource("SB_wt_hover_ic")
+theme_override_styles/disabled = SubResource("SB_btn_disabled")
+theme_override_styles/focus = SubResource("SB_transparent")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1.000, 0.690, 0.604, 1.000)
+theme_override_colors/font_focus_color = Color(1.000, 0.690, 0.604, 1.000)
+theme_override_colors/font_hover_color = Color(1.000, 0.780, 0.714, 1.000)
+theme_override_colors/font_pressed_color = Color(1.000, 0.780, 0.714, 1.000)
+theme_override_colors/font_disabled_color = Color(0.431, 0.376, 0.286, 1.000)
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Layout/Foot/FootBox/WorkThroughButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 9.0
+offset_top = -6.5
+offset_right = 22.0
+offset_bottom = 6.5
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_hammer")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1.000, 0.690, 0.604, 1.000)
+
+[node name="OrderButton" type="Button" parent="Layout/Foot/FootBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_primary_ic")
+theme_override_styles/hover = SubResource("SB_primary_hover_ic")
+theme_override_styles/pressed = SubResource("SB_primary_hover_ic")
+theme_override_styles/disabled = SubResource("SB_primary_disabled_ic")
+theme_override_styles/focus = SubResource("SB_transparent")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_focus_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_hover_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_pressed_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_disabled_color = Color(0.431, 0.376, 0.286, 1.000)
+
+[node name="Icon" type="TextureRect" parent="Layout/Foot/FootBox/OrderButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -6.5
+offset_right = 23.0
+offset_bottom = 6.5
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_hammer")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.110, 0.078, 0.035, 1.000)
+
+[node name="EstablishCampButton" type="Button" parent="Layout/Foot/FootBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_primary_ic")
+theme_override_styles/hover = SubResource("SB_primary_hover_ic")
+theme_override_styles/pressed = SubResource("SB_primary_hover_ic")
+theme_override_styles/disabled = SubResource("SB_primary_disabled_ic")
+theme_override_styles/focus = SubResource("SB_transparent")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_focus_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_hover_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_pressed_color = Color(0.110, 0.078, 0.035, 1.000)
+theme_override_colors/font_disabled_color = Color(0.431, 0.376, 0.286, 1.000)
+visible = false
+
+[node name="Icon" type="TextureRect" parent="Layout/Foot/FootBox/EstablishCampButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -7.0
+offset_right = 24.0
+offset_bottom = 7.0
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_tent")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.110, 0.078, 0.035, 1.000)
+
+[node name="Templates" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="JobRowTemplate" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_row")
+
+[node name="Box" type="HBoxContainer" parent="Templates/JobRowTemplate"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Tile" type="PanelContainer" parent="Templates/JobRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="Icon" type="TextureRect" parent="Templates/JobRowTemplate/Box/Tile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_timber")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Texts" type="VBoxContainer" parent="Templates/JobRowTemplate/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Templates/JobRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Woodcutter"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+
+[node name="Sub" type="Label" parent="Templates/JobRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Fells timber"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="Stepper" type="PanelContainer" parent="Templates/JobRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("SB_stepper")
+
+[node name="StepperRow" type="HBoxContainer" parent="Templates/JobRowTemplate/Box/Stepper"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Minus" type="Button" parent="Templates/JobRowTemplate/Box/Stepper/StepperRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(20, 20)
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_transparent")
+theme_override_styles/hover = SubResource("SB_ghost_hover")
+theme_override_styles/pressed = SubResource("SB_ghost_hover")
+theme_override_styles/disabled = SubResource("SB_transparent")
+theme_override_styles/focus = SubResource("SB_transparent")
+
+[node name="Icon" type="TextureRect" parent="Templates/JobRowTemplate/Box/Stepper/StepperRow/Minus"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -5.5
+offset_top = -5.5
+offset_right = 5.5
+offset_bottom = 5.5
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_minus")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="Count" type="Label" parent="Templates/JobRowTemplate/Box/Stepper/StepperRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(32, 0)
+text = "0/0"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Templates/JobRowTemplate/Box/Stepper/StepperRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(20, 20)
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_transparent")
+theme_override_styles/hover = SubResource("SB_ghost_hover")
+theme_override_styles/pressed = SubResource("SB_ghost_hover")
+theme_override_styles/disabled = SubResource("SB_transparent")
+theme_override_styles/focus = SubResource("SB_transparent")
+
+[node name="Icon" type="TextureRect" parent="Templates/JobRowTemplate/Box/Stepper/StepperRow/Plus"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -5.5
+offset_top = -5.5
+offset_right = 5.5
+offset_bottom = 5.5
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+mouse_filter = 2
+texture = ExtResource("tex_plus")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="OffLandRowTemplate" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_row")
+
+[node name="Box" type="HBoxContainer" parent="Templates/OffLandRowTemplate"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Tile" type="PanelContainer" parent="Templates/OffLandRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="Icon" type="TextureRect" parent="Templates/OffLandRowTemplate/Box/Tile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_leaf")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Texts" type="VBoxContainer" parent="Templates/OffLandRowTemplate/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Templates/OffLandRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Living off the land"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+
+[node name="Sub" type="Label" parent="Templates/OffLandRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Every peasant forages until the famine ends"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="Badge" type="PanelContainer" parent="Templates/OffLandRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("SB_badge_red")
+
+[node name="BadgeLabel" type="Label" parent="Templates/OffLandRowTemplate/Box/Badge"]
+layout_mode = 2
+text = "0 / 0"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1.000, 0.541, 0.416, 1.000)
+
+[node name="FreeRowTemplate" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_row_auto")
+
+[node name="Box" type="HBoxContainer" parent="Templates/FreeRowTemplate"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Tile" type="PanelContainer" parent="Templates/FreeRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="Icon" type="TextureRect" parent="Templates/FreeRowTemplate/Box/Tile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_worker")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Texts" type="VBoxContainer" parent="Templates/FreeRowTemplate/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Templates/FreeRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Free workers"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="Sub" type="Label" parent="Templates/FreeRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Auto-assigned as builders"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="Badge" type="PanelContainer" parent="Templates/FreeRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("SB_badge_dim")
+
+[node name="BadgeLabel" type="Label" parent="Templates/FreeRowTemplate/Box/Badge"]
+layout_mode = 2
+text = "0 free"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="BlueprintRowTemplate" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_bp_normal")
+
+[node name="Box" type="HBoxContainer" parent="Templates/BlueprintRowTemplate"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="Tile" type="PanelContainer" parent="Templates/BlueprintRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="Icon" type="TextureRect" parent="Templates/BlueprintRowTemplate/Box/Tile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_tent")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Texts" type="VBoxContainer" parent="Templates/BlueprintRowTemplate/Box"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Templates/BlueprintRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "Tent"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.918, 0.875, 0.784, 1.000)
+
+[node name="Gives" type="Label" parent="Templates/BlueprintRowTemplate/Box/Texts"]
+layout_mode = 2
+text = "+4 residents"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+
+[node name="Cost" type="PanelContainer" parent="Templates/BlueprintRowTemplate/Box"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_cost")
+
+[node name="CostRow" type="HBoxContainer" parent="Templates/BlueprintRowTemplate/Box/Cost"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CostIcon" type="TextureRect" parent="Templates/BlueprintRowTemplate/Box/Cost/CostRow"]
+custom_minimum_size = Vector2(11, 11)
+layout_mode = 2
+texture = ExtResource("tex_timber")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Amount" type="Label" parent="Templates/BlueprintRowTemplate/Box/Cost/CostRow"]
+layout_mode = 2
+text = "25"
+theme_override_fonts/font = SubResource("SF_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.902, 0.776, 0.518, 1.000)
+
+[node name="RowButton" type="Button" parent="Templates/BlueprintRowTemplate"]
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("SB_transparent")
+theme_override_styles/hover = SubResource("SB_hover_overlay")
+theme_override_styles/pressed = SubResource("SB_hover_overlay")
+theme_override_styles/disabled = SubResource("SB_transparent")
+theme_override_styles/focus = SubResource("SB_transparent")
+mouse_default_cursor_shape = 2
+
+[node name="BlueprintSelectedProbe" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_bp_selected")
+visible = false
+
+[node name="WtOnStyleProbe" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_wt_on_ic")
+visible = false
+
+[node name="WtOnHoverStyleProbe" type="PanelContainer" parent="Templates"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_wt_on_hover_ic")
+visible = false
+
+[node name="InProgressRowTemplate" type="HBoxContainer" parent="Templates"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Tile" type="PanelContainer" parent="Templates/InProgressRowTemplate"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tile")
+
+[node name="Icon" type="TextureRect" parent="Templates/InProgressRowTemplate/Tile"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("tex_hammer")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(0.902, 0.776, 0.518, 1.000)
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="Name" type="Label" parent="Templates/InProgressRowTemplate"]
+layout_mode = 2
+custom_minimum_size = Vector2(86, 0)
+text = "Smithy"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.749, 0.690, 0.580, 1.000)
+
+[node name="Bar" type="ProgressBar" parent="Templates/InProgressRowTemplate"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("SB_bar_bg")
+theme_override_styles/fill = SubResource("SB_bar_gold")
+
+[node name="Amount" type="Label" parent="Templates/InProgressRowTemplate"]
+layout_mode = 2
+custom_minimum_size = Vector2(52, 0)
+text = "0/0"
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.561, 0.506, 0.404, 1.000)
+horizontal_alignment = 2

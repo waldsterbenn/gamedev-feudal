@@ -10,5 +10,6 @@ build_cost = {"Timber": 30}
 total_work_required = 60.0
 max_jobs = 2
 job_type = "forager"
+extra_job_types = ["iron_miner"]
 visual_scene_path = "res://scenes/world/buildings/forager_hut.tscn"
-storage_caps = {"Berries": 50, "Mushrooms": 50}
+storage_caps = {"Berries": 50, "Mushrooms": 50, "Iron Ore": 60}

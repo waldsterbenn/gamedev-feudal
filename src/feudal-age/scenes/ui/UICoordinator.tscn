@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c5p76eomt7e88" path="res://scripts/ui/management_mode_controller.gd" id="4_mgmt_ctrl"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DebugConsole.tscn" id="5_dbg"]
 [ext_resource type="Script" path="res://scripts/ui/contextual_key_hints.gd" id="6_hints"]
+[ext_resource type="Script" path="res://scripts/ui/zone_map_view.gd" id="7_zone_map"]
 
 [sub_resource type="SystemFont" id="SystemFont_bold"]
 font_names = PackedStringArray("sans-serif")
@@ -30,10 +31,12 @@ border_color = Color(0.45, 0.35, 0.2, 1)
 script = ExtResource("1_script")
 
 [node name="ZoneInspectionMenu" parent="." unique_id=1083962659 instance=ExtResource("3_zone_menu")]
+anchor_bottom = 1.0
 offset_left = 20.0
 offset_top = 20.0
-offset_right = 340.0
-offset_bottom = 440.0
+offset_right = 392.0
+offset_bottom = -20.0
+grow_vertical = 2
 
 [node name="OptionsMenu" type="PanelContainer" parent="." unique_id=1025578795]
 visible = false
@@ -58,7 +61,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 anchor_right = 1.0
-offset_left = 360.0
+offset_left = 408.0
 offset_top = -120.0
 offset_right = -16.0
 offset_bottom = -16.0
@@ -69,7 +72,7 @@ theme_override_constants/line_spacing = 2
 unique_name_in_owner = true
 anchors_preset = 0
 anchor_right = 1.0
-offset_left = 360.0
+offset_left = 408.0
 offset_top = 16.0
 offset_right = -16.0
 offset_bottom = 60.0
@@ -84,3 +87,13 @@ theme_override_constants/outline_size = 6
 theme_override_styles/normal = SubResource("SB_toast")
 
 [node name="DebugConsole" parent="." unique_id=947416520 instance=ExtResource("5_dbg")]
+
+[node name="ZoneMapView" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_zone_map")

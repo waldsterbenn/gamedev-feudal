@@ -6,6 +6,7 @@ signal message_logged(message: String, level: String)
 signal management_mode_changed(is_active: bool)
 signal zone_selected(zone_node: ZoneNode)
 signal zone_deselected
+signal map_view_toggled(is_open: bool)
 signal blueprint_cycle_requested
 signal blueprint_order_requested
 signal debug_line(text: String)
